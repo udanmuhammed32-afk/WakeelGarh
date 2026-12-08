@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Hearing {{ hearing.case.case_number }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Hearing · {{ hearing.hearing_date|date:"l" }}</div>
+    <h1 class="h3 mb-1 lex-heading">{{ hearing.hearing_date|date:"d F Y" }}, {{ hearing.start_time|time:"h:i A" }} – {{ hearing.end_time|time:"h:i A" }}</h1>
+    <p class="text-muted mb-0 d-flex flex-wrap align-items-center gap-2">
+      <span>Case {{ hearing.case.case_number }} ·</span>
+      <span class="{{ hearing.status|status_badge }}">{{ hearing.get_status_display }}</span>
+      {% if hearing.timing == "today" %}<span class="lex-badge lex-badge-important">Today</span>{% endif %}
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'hearings:calendar' %}?date={{ hearing.hearing_date|date:'Y-m-d' }}" class="btn btn-outline-secondary"><i class="bi bi-calendar3"></i> Court Diary</a>
+    <a href="{% url 'hearings:update' hearing.pk %}" class="btn lex-btn-primary"><i class="bi bi-pencil"></i> Edit</a>
+    <a href="{% url 'hearings:delete' hearing.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-info-circle"></i> Hearing Details</h2></div>
+      <div class="card-body">
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-4">Date</dt><dd class="col-sm-8">{{ hearing.hearing_date|date:"l, d M Y" }}</dd>
+          <dt class="col-sm-4">Time</dt><dd class="col-sm-8">{{ hearing.start_time|time:"h:i A" }} – {{ hearing.end_time|time:"h:i A" }}</dd>
+          <dt class="col-sm-4">Courtroom</dt><dd class="col-sm-8">{{ hearing.courtroom|default:"—" }}</dd>
+          <dt class="col-sm-4">Advocate</dt><dd class="col-sm-8"><a href="{% url 'advocates:detail' hearing.advocate_id %}">{{ hearing.advocate.name }}</a></dd>
+          <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ hearing.remarks|default:"—" }}</dd>
+          <dt class="col-sm-4">Outcome</dt><dd class="col-sm-8"><span class="{{ hearing.status|status_badge }}">{{ hearing.get_status_display }}</span></dd>
+          <dt class="col-sm-4">Scheduled On</dt><dd class="col-sm-8 mb-0">{{ hearing.created_at|date:"d M Y, h:i A" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-flag"></i> Record Outcome</h2></div>
+      <div class="card-body">
+        {% if can_record_outcome %}
+          <p class="small text-muted">Record what happened at this hearing. This is added to the case timeline.</p>
+          <div class="d-flex flex-wrap gap-2">
+            {% if hearing.status != "Completed" %}
+            <form method="post" action="{% url 'hearings:status' hearing.pk %}" class="m-0">
+              {% csrf_token %}<input type="hidden" name="status" value="Completed">
+              <button type="submit" class="btn btn-outline-success"><i class="bi bi-calendar-check"></i> Mark Completed</button>
+            </form>
+            {% endif %}
+            {% if hearing.status != "Adjourned" %}
+            <form method="post" action="{% url 'hearings:status' hearing.pk %}" class="m-0">
+              {% csrf_token %}<input type="hidden" name="status" value="Adjourned">
+              <button type="submit" class="btn btn-outline-warning"><i class="bi bi-calendar-x"></i> Mark Adjourned</button>
+            </form>
+            {% endif %}
+            {% if hearing.status != "Scheduled" %}
+            <form method="post" action="{% url 'hearings:status' hearing.pk %}" class="m-0"
+                  data-confirm="Reset this hearing's outcome back to Scheduled?" data-confirm-button="Reset outcome">
+              {% csrf_token %}<input type="hidden" name="status" value="Scheduled">
+              <button type="submit" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise"></i> Reset to Scheduled</button>
+            </form>
+            {% endif %}
+          </div>
+          {% if hearing.status == "Adjourned" and not hearing.case.is_closed %}
+            <div class="lex-notice mt-3">Adjourned? <a href="{% url 'hearings:create' %}?case={{ hearing.case_id }}">Schedule the next hearing</a> for this case.</div>
+          {% endif %}
+        {% else %}
+          <p class="text-muted small mb-0"><i class="bi bi-hourglass-split"></i> The outcome can be recorded on or after the hearing date.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> Related Case</h2></div>
+      <div class="card-body">
+        <a href="{% url 'cases:detail' hearing.case_id %}" class="fw-semibold fs-5 text-decoration-none">{{ hearing.case.case_number }}</a>
+        <div class="mb-3">{{ hearing.case.title }}</div>
+        <dl class="lex-dl mb-3">
+          <dt>Client</dt><dd><a href="{% url 'clients:detail' hearing.case.client_id %}">{{ hearing.case.client.name }}</a></dd>
+          <dt>Court</dt><dd>{{ hearing.case.court_name }}</dd>
+          <dt>Case Status</dt><dd class="mb-0"><span class="{{ hearing.case.status|status_badge }}">{{ hearing.case.status }}</span></dd>
+        </dl>
+        <a href="{% url 'cases:detail' hearing.case_id %}" class="btn btn-sm lex-btn-outline">View Case</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

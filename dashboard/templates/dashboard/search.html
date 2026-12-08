@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Search{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Global search</div>
+    <h1 class="h3 mb-1 lex-heading">{% if query %}Results for “{{ query }}”{% else %}Search LexChamber{% endif %}</h1>
+    <p class="text-muted mb-0">Clients, advocates, cases, legal Acts, legal sections and hearings.</p>
+  </div>
+</div>
+
+<form method="get" action="{% url 'dashboard:search' %}" class="lex-search-hero position-relative mb-4" role="search">
+  <i class="bi bi-search" aria-hidden="true"></i>
+  <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Type a name, case number, section number or keyword…" aria-label="Search everything" autofocus>
+</form>
+
+{% if too_short %}
+  <div class="lex-notice">Please type at least 2 characters.</div>
+{% elif query %}
+  {% if total %}
+    <p class="text-muted small">{{ total }} result{{ total|pluralize }} found.</p>
+    <div class="row g-4">
+      {% for group in groups %}{% if group.total %}
+      <div class="col-12 col-xl-6">
+        <div class="card lex-card h-100">
+          <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0"><i class="bi {{ group.icon }}"></i> {{ group.title }}</h2>
+            <span class="lex-chip">{{ group.total }}</span>
+          </div>
+          <ul class="lex-list">
+            {% for item in group.results %}
+            <li>
+              {% if group.key == "clients" %}
+                <span class="lex-avatar">{{ item.name|initials }}</span>
+                <div><a class="lex-list-title" href="{% url 'clients:detail' item.pk %}">{{ item.name }}</a><div class="lex-list-meta">{{ item.phone }}{% if item.email %} · {{ item.email }}{% endif %}</div></div>
+              {% elif group.key == "advocates" %}
+                <span class="lex-avatar">{{ item.name|initials }}</span>
+                <div><a class="lex-list-title" href="{% url 'advocates:detail' item.pk %}">{{ item.name }}</a><div class="lex-list-meta">{{ item.specialization|default:"Advocate" }}{% if item.bar_registration_number %} · {{ item.bar_registration_number }}{% endif %}</div></div>
+              {% elif group.key == "cases" %}
+                <div class="flex-grow-1"><a class="lex-list-title" href="{% url 'cases:detail' item.pk %}">{{ item.case_number }}</a><div class="lex-list-meta">{{ item.title }} · {{ item.client.name }}</div></div>
+                <span class="{{ item.status|status_badge }}">{{ item.status }}</span>
+              {% elif group.key == "acts" %}
+                <div><a class="lex-list-title" href="{% url 'legal_sections:act_detail' item.pk %}">{{ item.name }}</a><div class="lex-list-meta">{{ item.short_name }} · {{ item.year }}</div></div>
+              {% elif group.key == "sections" %}
+                <div><a class="lex-list-title" href="{% url 'legal_sections:section_detail' item.pk %}">{{ item.act.short_name }} s.{{ item.section_number }} — {{ item.heading }}</a><div class="lex-list-meta">{{ item.summary|truncatechars:110 }}</div></div>
+              {% elif group.key == "hearings" %}
+                <div class="lex-time-block">{{ item.hearing_date|date:"d M" }}<small>{{ item.hearing_date|date:"Y" }}</small></div>
+                <div><a class="lex-list-title" href="{% url 'hearings:detail' item.pk %}">{{ item.case.case_number }}</a><div class="lex-list-meta">{{ item.start_time|time:"h:i A" }} · {{ item.advocate.name }}{% if item.courtroom %} · {{ item.courtroom }}{% endif %}</div></div>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% if group.total > group.results|length %}
+            <div class="card-footer small text-muted">Showing {{ group.results|length }} of {{ group.total }}. Refine your search to narrow the results.</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    <p class="small text-muted mt-4 mb-0"><i class="bi bi-info-circle"></i> Legal sections are reference information only, not legal advice.</p>
+  {% else %}
+    <div class="card lex-card"><div class="lex-empty-state"><strong>Nothing matches “{{ query }}”.</strong><div class="text-muted small">Try a client name, case number such as CR-101/2026, or a section number such as 420.</div></div></div>
+  {% endif %}
+{% else %}
+  <div class="card lex-card"><div class="lex-empty-state"><strong>Start typing to search across the chamber.</strong></div></div>
+{% endif %}
+{% endblock %}

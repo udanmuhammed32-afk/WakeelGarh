@@ -26,6 +26,7 @@ class CaseFileForm(BootstrapFormMixin, forms.ModelForm):
             "filing_date",
             "description",
             "status",
+            "priority",
         ]
         widgets = {
             "case_number": forms.TextInput(attrs={"placeholder": "e.g. CR-101/2026"}),
@@ -44,6 +45,14 @@ class CaseFileForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["case_type"].choices = [("", "Select a case type")] + list(
             CaseFile.CaseType.choices
         )
+
+        # Optional in the form so older forms/tests that do not send it still work.
+        self.fields["priority"].required = False
+        self.fields["court_name"].widget.attrs["list"] = "court-directory"
+        self.fields["court_name"].help_text = "Type a name or choose one from the Court Directory."
+
+    def clean_priority(self):
+        return self.cleaned_data.get("priority") or CaseFile.Priority.NORMAL
 
     def clean_title(self):
         return " ".join(self.cleaned_data["title"].split())

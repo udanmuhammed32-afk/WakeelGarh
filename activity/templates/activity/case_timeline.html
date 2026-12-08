@@ -1,0 +1,24 @@
+{# "Case Timeline" card (rendered by the case_timeline tag). Built only from recorded events. #}
+<div class="card lex-card mb-4" id="case-timeline">
+  <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+    <h2 class="h5 mb-0"><i class="bi bi-signpost-split"></i> Case Timeline</h2>
+    <span class="text-muted small">{{ events|length }} event{{ events|length|pluralize }}</span>
+  </div>
+  <ol class="lex-timeline">
+    {% for event in events %}
+      <li class="lex-tl-{{ event.tone }}">
+        <span class="lex-timeline-dot" aria-hidden="true"><i class="bi {{ event.icon }}"></i></span>
+        <div>
+          <div class="lex-timeline-title">{{ event.title }}</div>
+          <div class="small">{{ event.detail }}</div>
+          <div class="lex-timeline-when">
+            {% if event.date_only %}{{ event.when|date:"d M Y" }}{% else %}{{ event.when|date:"d M Y, h:i A" }}{% endif %}{% if event.user %} · by {{ event.user.get_username }}{% endif %}
+          </div>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+  <div class="card-footer small text-muted">
+    Shows events recorded by LexChamber. Changes made before the activity log was added are not reconstructed.
+  </div>
+</div>

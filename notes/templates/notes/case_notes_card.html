@@ -1,0 +1,42 @@
+{# "Internal Notes" card on the case detail page (rendered by the case_notes tag). #}
+<div class="card lex-card mb-4" id="case-notes">
+  <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
+    <h2 class="h5 mb-0"><i class="bi bi-sticky"></i> Internal Notes</h2>
+    <span class="lex-internal-label" title="Visible to chamber staff only">Internal · Staff only</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'notes:create' case.pk %}" class="mb-3">
+      {% csrf_token %}
+      <label for="id_note_body" class="visually-hidden">Internal note</label>
+      <textarea name="body" id="id_note_body" rows="3" maxlength="2000" class="form-control mb-2"
+                placeholder="Add an internal chamber note (not shared with the client)" required></textarea>
+      <div class="text-end">
+        <button type="submit" class="btn btn-sm lex-btn-primary"><i class="bi bi-plus-lg"></i> Add Note</button>
+      </div>
+    </form>
+
+    {% for note in notes %}
+      <div class="lex-note">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+          <div class="small">
+            <strong>{{ note.author.get_username|default:"Former staff member" }}</strong>
+            <span class="text-muted">· {{ note.created_at|date:"d M Y, h:i A" }}{% if note.was_edited %} · edited{% endif %}</span>
+          </div>
+          {% if note.user_can_edit %}
+          <div class="d-flex gap-1">
+            <a href="{% url 'notes:update' note.pk %}" class="btn btn-sm btn-link p-0 text-decoration-none" title="Edit note"><i class="bi bi-pencil"></i><span class="visually-hidden">Edit</span></a>
+            <form method="post" action="{% url 'notes:delete' note.pk %}" class="m-0"
+                  data-confirm="Delete this internal note? This cannot be undone." data-confirm-button="Delete note">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-link p-0 text-danger" title="Delete note"><i class="bi bi-trash"></i><span class="visually-hidden">Delete</span></button>
+            </form>
+          </div>
+          {% endif %}
+        </div>
+        <div class="lex-note-body">{{ note.body }}</div>
+      </div>
+    {% empty %}
+      <p class="text-muted small mb-0">No internal notes yet.</p>
+    {% endfor %}
+  </div>
+</div>

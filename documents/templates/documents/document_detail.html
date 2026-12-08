@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ document.title }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div class="lex-profile-head">
+    <span class="lex-list-icon" style="width:3.2rem;height:3.2rem;font-size:1.5rem"><i class="bi {{ document.icon }}"></i></span>
+    <div>
+      <div class="lex-eyebrow">{{ document.category }}</div>
+      <h1 class="h3 mb-1 lex-heading">{{ document.title }}</h1>
+      <p class="text-muted mb-0">Case <a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }}</a></p>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'documents:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> All Documents</a>
+    <a href="{% url 'documents:download' document.pk %}" class="btn lex-btn-primary" download><i class="bi bi-download"></i> Download</a>
+    <a href="{% url 'documents:delete' document.pk %}" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Delete</a>
+  </div>
+</div>
+
+<div class="card lex-card" style="max-width: 760px">
+  <div class="card-body">
+    <dl class="row lex-dl mb-0">
+      <dt class="col-sm-4">Title</dt><dd class="col-sm-8">{{ document.title }}</dd>
+      <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ document.category }}</dd>
+      <dt class="col-sm-4">Case</dt><dd class="col-sm-8"><a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }} — {{ document.case.title }}</a></dd>
+      <dt class="col-sm-4">File</dt><dd class="col-sm-8">{{ document.filename }} <span class="text-muted">({{ document.extension }}, {{ document.size_display }})</span></dd>
+      <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ document.remarks|default:"—" }}</dd>
+      <dt class="col-sm-4">Uploaded</dt><dd class="col-sm-8 mb-0">{{ document.uploaded_at|date:"d M Y, h:i A" }}{% if document.uploaded_by %} by {{ document.uploaded_by.get_username }}{% endif %}</dd>
+    </dl>
+  </div>
+  <div class="card-footer small text-muted"><i class="bi bi-shield-lock"></i> This file is not publicly accessible; it can only be downloaded by signed-in chamber staff.</div>
+</div>
+{% endblock %}

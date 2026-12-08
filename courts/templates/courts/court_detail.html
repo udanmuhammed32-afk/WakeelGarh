@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}{{ court.name }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">{{ court.get_court_type_display }}</div>
+    <h1 class="h3 mb-1 lex-heading">{{ court.name }}</h1>
+    <p class="text-muted mb-0"><i class="bi bi-geo-alt"></i> {{ court.city }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'courts:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Courts</a>
+    <a href="{% url 'courts:update' court.pk %}" class="btn lex-btn-primary"><i class="bi bi-pencil"></i> Edit Court</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-5">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-bank"></i> Court Information</h2></div>
+      <div class="card-body">
+        <dl class="lex-dl mb-0">
+          <dt>Court Type</dt><dd>{{ court.get_court_type_display }}</dd>
+          <dt>City</dt><dd>{{ court.city }}</dd>
+          <dt>Address</dt><dd>{{ court.address|default:"—"|linebreaksbr }}</dd>
+          <dt>Description</dt><dd class="mb-0">{{ court.description|default:"—"|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-7">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> Cases in this Court</h2></div>
+      <div class="card-body p-0">
+        {% if related_cases %}
+        <div class="table-responsive">
+          <table class="table table-hover lex-table mb-0">
+            <thead><tr><th>Case Number</th><th>Title</th><th>Client</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for case in related_cases %}
+              <tr>
+                <td class="text-nowrap"><a href="{% url 'cases:detail' case.pk %}">{{ case.case_number }}</a></td>
+                <td>{{ case.title }}</td>
+                <td>{{ case.client.name }}</td>
+                <td><span class="{{ case.status|status_badge }}">{{ case.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="lex-empty-state lex-empty-compact">
+            <strong>No cases list this court yet.</strong>
+            <div class="text-muted small">Cases appear here when their court name matches “{{ court.name }}”.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

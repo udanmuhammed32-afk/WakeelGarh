@@ -1,21 +1,26 @@
 {% extends "base.html" %}
+{% load lex_ui %}
 
 {% block title %}Hearings{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
+    <div class="lex-eyebrow">Case Work</div>
     <h1 class="h3 mb-1 lex-heading">Hearing Management</h1>
     <p class="text-muted mb-0">Court hearings scheduled for the chamber's cases.</p>
   </div>
-  <a href="{% url 'hearings:create' %}" class="btn lex-btn-primary">+ Schedule Hearing</a>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'hearings:calendar' %}" class="btn btn-outline-secondary"><i class="bi bi-calendar3"></i> Court Diary</a>
+    <a href="{% url 'hearings:create' %}" class="btn lex-btn-primary"><i class="bi bi-plus-lg"></i> Schedule Hearing</a>
+  </div>
 </div>
 
 <div class="card lex-card">
   <div class="card-header lex-card-header">
     <form method="get" class="row g-2 align-items-center" role="search">
       <div class="col-md-auto">
-        <div class="btn-group" role="group" aria-label="Show hearings">
+        <div class="btn-group lex-filter-group" role="group" aria-label="Show hearings">
           {% for key, label in filters.items %}
             <a href="?when={{ key }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
                class="btn btn-sm {% if when == key %}lex-btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
@@ -46,20 +51,22 @@
               <th scope="col">End Time</th>
               <th scope="col">Courtroom</th>
               <th scope="col">Remarks</th>
+              <th scope="col">Status</th>
               <th scope="col" class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
             {% for h in hearings %}
             <tr{% if h.hearing_date < today %} class="text-muted"{% endif %}>
-              <td class="fw-semibold text-nowrap">{{ h.case.case_number }}</td>
+              <td class="fw-semibold text-nowrap"><a href="{% url 'hearings:detail' h.pk %}">{{ h.case.case_number }}</a></td>
               <td>{{ h.case.title }}</td>
               <td>{{ h.advocate.name }}</td>
-              <td class="text-nowrap">{{ h.hearing_date|date:"D, d M Y" }}{% if h.hearing_date == today %} <span class="badge text-bg-info">Today</span>{% endif %}</td>
+              <td class="text-nowrap">{{ h.hearing_date|date:"D, d M Y" }}{% if h.hearing_date == today %} <span class="lex-badge lex-badge-important">Today</span>{% endif %}</td>
               <td class="text-nowrap">{{ h.start_time|time:"h:i A" }}</td>
               <td class="text-nowrap">{{ h.end_time|time:"h:i A" }}</td>
               <td>{{ h.courtroom|default:"—" }}</td>
               <td class="small">{{ h.remarks|default:"—" }}</td>
+              <td><span class="{{ h.status|status_badge }}">{{ h.get_status_display }}</span></td>
               <td class="text-end text-nowrap">
                 <a href="{% url 'cases:detail' h.case_id %}" class="btn btn-sm lex-btn-outline">View Case</a>
                 <a href="{% url 'hearings:update' h.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>

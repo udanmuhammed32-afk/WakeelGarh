@@ -1,6 +1,8 @@
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
+from django.urls import reverse
+from django.utils import timezone
 
 
 class Hearing(models.Model):
@@ -12,6 +14,11 @@ class Hearing(models.Model):
     - new hearings cannot be scheduled for a closed case;
     - the advocate must not already have an overlapping hearing (ConflictDetector).
     """
+
+    class Status(models.TextChoices):
+        SCHEDULED = "Scheduled"
+        COMPLETED = "Completed"
+        ADJOURNED = "Adjourned"
 
     case = models.ForeignKey(
         "cases.CaseFile",
@@ -32,6 +39,10 @@ class Hearing(models.Model):
         "Courtroom", max_length=150, blank=True, help_text="Optional court or courtroom."
     )
     remarks = models.CharField("Remarks", max_length=255, blank=True)
+    # Outcome, recorded with the "Mark Completed / Adjourned" buttons (not part of the form).
+    status = models.CharField(
+        "Status", max_length=20, choices=Status.choices, default=Status.SCHEDULED
+    )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -53,6 +64,17 @@ class Hearing(models.Model):
 
     def get_absolute_url(self):
         return self.case.get_absolute_url()
+
+    def get_detail_url(self):
+        return reverse("hearings:detail", args=[self.pk])
+
+    @property
+    def timing(self):
+        """'past', 'today' or 'upcoming' — used for calendar colours."""
+        today = timezone.localdate()
+        if self.hearing_date < today:
+            return "past"
+        return "today" if self.hearing_date == today else "upcoming"
 
     def clean(self):
         super().clean()

@@ -1,22 +1,26 @@
 {% extends "base.html" %}
-{% load legal_sections_tags hearings_tags %}
+{% load legal_sections_tags hearings_tags notes_tags activity_tags lex_ui %}
 
 {% block title %}{{ case.case_number }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
+    <div class="lex-eyebrow">Case file · {{ case.get_case_type_display }}</div>
     <h1 class="h3 mb-1 lex-heading">{{ case.title }}</h1>
-    <p class="text-muted mb-0">
-      Case {{ case.case_number }} ·
-      <span class="badge {{ case.status_badge_class }}">{{ case.get_status_display }}</span>
+    <p class="text-muted mb-0 d-flex flex-wrap align-items-center gap-2">
+      <span>Case {{ case.case_number }} ·</span>
+      <span class="{{ case.status|status_badge }}">{{ case.get_status_display }}</span>
+      <span class="{{ case.priority|status_badge }}" title="Priority">{{ case.get_priority_display }} priority</span>
     </p>
   </div>
   <div class="d-flex flex-wrap gap-2">
-    <a href="{% url 'cases:list' %}" class="btn btn-outline-secondary">Back to Cases</a>
-    <a href="{% url 'cases:update' case.pk %}" class="btn lex-btn-primary">Edit Case</a>
+    <a href="{% url 'cases:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Cases</a>
+    <a href="{% url 'documents:create' %}?case={{ case.pk }}" class="btn btn-outline-secondary"><i class="bi bi-file-earmark-arrow-up"></i> Upload Document</a>
+    <a href="{% url 'tasks:create' %}?case={{ case.pk }}" class="btn btn-outline-secondary"><i class="bi bi-check2-square"></i> Add Task</a>
+    <a href="{% url 'cases:update' case.pk %}" class="btn lex-btn-primary"><i class="bi bi-pencil"></i> Edit Case</a>
     {% if case.can_be_closed %}
-      <a href="{% url 'cases:close' case.pk %}" class="btn btn-outline-danger">Close Case</a>
+      <a href="{% url 'cases:close' case.pk %}" class="btn btn-outline-danger"><i class="bi bi-folder-check"></i> Close Case</a>
     {% endif %}
   </div>
 </div>
@@ -24,9 +28,9 @@
 <div class="row g-4">
   <div class="col-12 col-xl-8">
     <div class="card lex-card mb-4">
-      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Case Information</h2></div>
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-info-circle"></i> Case Information</h2></div>
       <div class="card-body">
-        <dl class="row mb-0">
+        <dl class="row lex-dl mb-0">
           <dt class="col-sm-4">Case Number</dt>
           <dd class="col-sm-8">{{ case.case_number }}</dd>
 
@@ -43,7 +47,10 @@
           <dd class="col-sm-8">{{ case.filing_date|date:"d M Y" }}</dd>
 
           <dt class="col-sm-4">Current Status</dt>
-          <dd class="col-sm-8"><span class="badge {{ case.status_badge_class }}">{{ case.get_status_display }}</span></dd>
+          <dd class="col-sm-8"><span class="{{ case.status|status_badge }}">{{ case.get_status_display }}</span></dd>
+
+          <dt class="col-sm-4">Priority</dt>
+          <dd class="col-sm-8"><span class="{{ case.priority|status_badge }}">{{ case.get_priority_display }}</span></dd>
 
           <dt class="col-sm-4">Description</dt>
           <dd class="col-sm-8">{{ case.description|default:"—"|linebreaksbr }}</dd>
@@ -58,7 +65,7 @@
     </div>
 
     <div class="card lex-card mb-4">
-      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Case Summary &amp; Document Checklist</h2></div>
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-card-checklist"></i> Case Summary &amp; Document Checklist</h2></div>
       <div class="card-body">
         <p class="mb-3">{{ case_summary }}</p>
         <ul class="mb-2">
@@ -70,28 +77,95 @@
 
     {% case_legal_sections case %}{# Member 4: linked legal sections #}
     {% case_hearing_history case %}{# Member 5: hearing history #}
+
+    {# ---------- Documents ---------- #}
+    <div class="card lex-card mb-4" id="documents">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
+        <h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Documents</h2>
+        <a href="{% url 'documents:create' %}?case={{ case.pk }}" class="btn btn-sm lex-btn-primary"><i class="bi bi-upload"></i> Upload</a>
+      </div>
+      {% if documents %}
+        <ul class="lex-list">
+          {% for doc in documents %}
+          <li class="align-items-center">
+            <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'documents:detail' doc.pk %}">{{ doc.title }}</a>
+              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}{% if doc.uploaded_by %} · {{ doc.uploaded_by.get_username }}{% endif %}</div>
+            </div>
+            <a href="{% url 'documents:download' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact">
+          <strong>No documents uploaded for this case.</strong>
+          <div class="text-muted small">Petitions, orders, notices and evidence can be attached here.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    {% case_timeline case timeline %}
   </div>
 
   <div class="col-12 col-xl-4">
     <div class="card lex-card mb-4">
-      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Client</h2></div>
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person"></i> Client</h2></div>
       <div class="card-body">
-        <div class="fw-semibold">{{ case.client.name }}</div>
-        <div class="text-muted small">{{ case.client.phone }}</div>
-        {% if case.client.email %}<div class="text-muted small">{{ case.client.email }}</div>{% endif %}
+        <div class="d-flex align-items-center gap-3">
+          <span class="lex-avatar">{{ case.client.name|initials }}</span>
+          <div>
+            <div class="fw-semibold">{{ case.client.name }}</div>
+            <div class="text-muted small">{{ case.client.phone }}</div>
+            {% if case.client.email %}<div class="text-muted small">{{ case.client.email }}</div>{% endif %}
+          </div>
+        </div>
         <a href="{% url 'clients:detail' case.client.pk %}" class="btn btn-sm lex-btn-outline mt-3">View Client</a>
       </div>
     </div>
 
-    <div class="card lex-card">
-      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Assigned Advocate</h2></div>
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-badge"></i> Assigned Advocate</h2></div>
       <div class="card-body">
-        <div class="fw-semibold">{{ case.advocate.name }}</div>
-        <div class="text-muted small">{{ case.advocate.phone }}</div>
-        {% if case.advocate.specialization %}<div class="text-muted small">{{ case.advocate.specialization }}</div>{% endif %}
+        <div class="d-flex align-items-center gap-3">
+          <span class="lex-avatar">{{ case.advocate.name|initials }}</span>
+          <div>
+            <div class="fw-semibold">{{ case.advocate.name }}</div>
+            <div class="text-muted small">{{ case.advocate.phone }}</div>
+            {% if case.advocate.specialization %}<div class="text-muted small">{{ case.advocate.specialization }}</div>{% endif %}
+          </div>
+        </div>
         <a href="{% url 'advocates:detail' case.advocate.pk %}" class="btn btn-sm lex-btn-outline mt-3">View Advocate</a>
       </div>
     </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-list-check"></i> Open Tasks</h2>
+        <a href="{% url 'tasks:create' %}?case={{ case.pk }}" class="lex-link-more">Add task</a>
+      </div>
+      {% if open_tasks %}
+        <ul class="lex-list">
+          {% for task in open_tasks %}
+          <li class="align-items-center">
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'tasks:update' task.pk %}?next={{ request.get_full_path|urlencode }}">{{ task.title }}</a>
+              <div class="lex-list-meta">Due {{ task.due_date|date:"d M Y" }}{% if task.is_overdue %} · <span class="text-danger fw-semibold">Overdue</span>{% endif %}</div>
+            </div>
+            <form method="post" action="{% url 'tasks:complete' task.pk %}" class="m-0">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{{ request.get_full_path }}">
+              <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark complete" aria-label="Mark “{{ task.title }}” complete"><i class="bi bi-check2"></i></button>
+            </form>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No open tasks.</strong></div>
+      {% endif %}
+    </div>
+
+    {% case_notes case %}
   </div>
 </div>
 {% endblock %}

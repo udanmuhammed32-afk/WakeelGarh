@@ -1,9 +1,10 @@
-{# One navbar link. Shows a disabled "Pending" item until the module's URL exists. #}
+{# One sidebar link. Shows a disabled "Pending" item until the module's URL exists. #}
 <li class="nav-item">
   {% if url %}
-    <a class="nav-link {% if ns == key %}active{% endif %}" href="{{ url }}">{{ label }}</a>
+    <a class="nav-link {% if ns == key %}active{% endif %}" href="{{ url }}"{% if ns == key %} aria-current="page"{% endif %}>
+      <i class="bi {{ icon|default:'bi-dot' }}" aria-hidden="true"></i><span>{{ label }}</span></a>
   {% else %}
     <span class="nav-link disabled lex-nav-pending" aria-disabled="true"
-          title="This module has not been integrated yet">{{ label }} <small class="lex-pending-tag">Pending</small></span>
+          title="This module has not been integrated yet"><i class="bi {{ icon|default:'bi-dot' }}" aria-hidden="true"></i><span>{{ label }} <small class="lex-pending-tag">Pending</small></span></span>
   {% endif %}
 </li>

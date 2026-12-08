@@ -1,46 +1,97 @@
 {% extends "base.html" %}
+{% load lex_ui %}
 
 {% block title %}{{ advocate.name }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-  <div>
-    <h1 class="h3 mb-1 lex-heading">{{ advocate.name }}</h1>
-    <p class="text-muted mb-0">Advocate details</p>
+<div class="lex-page-header">
+  <div class="lex-profile-head">
+    <span class="lex-avatar lex-avatar-lg">{{ advocate.name|initials }}</span>
+    <div>
+      <div class="lex-eyebrow">Advocate profile · #{{ advocate.pk }}</div>
+      <h1 class="h3 mb-1 lex-heading">{{ advocate.name }}</h1>
+      <p class="text-muted mb-0">Advocate details{% if advocate.specialization %} · {{ advocate.specialization }}{% endif %}</p>
+    </div>
   </div>
-  <a href="{% url 'advocates:list' %}" class="btn btn-outline-secondary">Back to Advocates</a>
+  <a href="{% url 'advocates:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Advocates</a>
 </div>
 
-<div class="card lex-card">
-  <div class="card-body">
-    <dl class="row mb-0">
-      <dt class="col-sm-4 col-lg-3">Advocate ID</dt>
-      <dd class="col-sm-8 col-lg-9">#{{ advocate.pk }}</dd>
+<div class="lex-mini-stats mb-4">
+  <div class="lex-mini-stat"><div class="lex-mini-stat-value">{{ active_case_count }}</div><div class="lex-mini-stat-label">Active cases</div></div>
+  <div class="lex-mini-stat"><div class="lex-mini-stat-value">{{ closed_case_count }}</div><div class="lex-mini-stat-label">Closed cases</div></div>
+  <div class="lex-mini-stat"><div class="lex-mini-stat-value">{{ upcoming_hearing_count }}</div><div class="lex-mini-stat-label">Upcoming hearings</div></div>
+  <div class="lex-mini-stat"><div class="lex-mini-stat-value">{{ hearings_next_7_days }}</div><div class="lex-mini-stat-label">Hearings next 7 days</div></div>
+  <div class="lex-mini-stat"><div class="lex-mini-stat-value">{{ open_task_count }}</div><div class="lex-mini-stat-label">Open tasks</div></div>
+</div>
 
-      <dt class="col-sm-4 col-lg-3">Name</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.name }}</dd>
+<div class="row g-4">
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-vcard"></i> Profile</h2></div>
+      <div class="card-body">
+        <dl class="lex-dl mb-0">
+          <dt>Advocate ID</dt><dd>#{{ advocate.pk }}</dd>
+          <dt>Name</dt><dd>{{ advocate.name }}</dd>
+          <dt>Phone</dt><dd>{{ advocate.phone }}</dd>
+          <dt>Email</dt><dd>{% if advocate.email %}<a href="mailto:{{ advocate.email }}">{{ advocate.email }}</a>{% else %}—{% endif %}</dd>
+          <dt>Bar Registration Number</dt><dd>{{ advocate.bar_registration_number|default:"—" }}</dd>
+          <dt>Specialization</dt><dd>{{ advocate.specialization|default:"—" }}</dd>
+          <dt>Address</dt><dd>{{ advocate.address|default:"—"|linebreaksbr }}</dd>
+          <dt>Registration Date</dt><dd>{{ advocate.created_at|date:"d M Y, h:i A" }}</dd>
+          <dt>Last Updated</dt><dd class="mb-0">{{ advocate.updated_at|date:"d M Y, h:i A" }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
 
-      <dt class="col-sm-4 col-lg-3">Phone</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.phone }}</dd>
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-calendar-week"></i> Upcoming Hearings</h2>
+        <a href="{% url 'hearings:calendar' %}" class="lex-link-more">Court Diary</a>
+      </div>
+      {% if upcoming_hearings %}
+        <ul class="lex-list">
+          {% for h in upcoming_hearings %}
+          <li>
+            <div class="lex-time-block">{{ h.hearing_date|date:"d M" }}<small>{{ h.start_time|time:"h:i A" }}</small></div>
+            <div>
+              <a class="lex-list-title" href="{% url 'hearings:detail' h.pk %}">{{ h.case.case_number }}</a>
+              <div class="lex-list-meta">{{ h.case.title }}{% if h.courtroom %} · {{ h.courtroom }}{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No upcoming hearings.</strong></div>
+      {% endif %}
+    </div>
 
-      <dt class="col-sm-4 col-lg-3">Email</dt>
-      <dd class="col-sm-8 col-lg-9">{% if advocate.email %}<a href="mailto:{{ advocate.email }}">{{ advocate.email }}</a>{% else %}—{% endif %}</dd>
-
-      <dt class="col-sm-4 col-lg-3">Bar Registration Number</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.bar_registration_number|default:"—" }}</dd>
-
-      <dt class="col-sm-4 col-lg-3">Specialization</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.specialization|default:"—" }}</dd>
-
-      <dt class="col-sm-4 col-lg-3">Address</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.address|default:"—"|linebreaksbr }}</dd>
-
-      <dt class="col-sm-4 col-lg-3">Registration Date</dt>
-      <dd class="col-sm-8 col-lg-9">{{ advocate.created_at|date:"d M Y, h:i A" }}</dd>
-
-      <dt class="col-sm-4 col-lg-3">Last Updated</dt>
-      <dd class="col-sm-8 col-lg-9 mb-0">{{ advocate.updated_at|date:"d M Y, h:i A" }}</dd>
-    </dl>
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> Assigned Cases</h2></div>
+      <div class="card-body p-0">
+        {% if advocate_cases %}
+        <div class="table-responsive">
+          <table class="table table-hover lex-table mb-0">
+            <thead><tr><th>Case Number</th><th>Title</th><th>Client</th><th>Priority</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for case in advocate_cases %}
+              <tr>
+                <td class="text-nowrap"><a href="{% url 'cases:detail' case.pk %}">{{ case.case_number }}</a></td>
+                <td>{{ case.title }}</td>
+                <td>{{ case.client.name }}</td>
+                <td><span class="{{ case.priority|status_badge }}">{{ case.priority }}</span></td>
+                <td><span class="{{ case.status|status_badge }}">{{ case.status }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="lex-empty-state lex-empty-compact"><strong>No cases assigned yet.</strong></div>
+        {% endif %}
+      </div>
+    </div>
   </div>
 </div>
 {% endblock %}

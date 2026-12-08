@@ -1,19 +1,53 @@
 {% extends "base.html" %}
+{% load lex_ui %}
 
 {% block title %}Cases{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
+    <div class="lex-eyebrow">Case Work</div>
     <h1 class="h3 mb-1 lex-heading">Case Management</h1>
     <p class="text-muted mb-0">All case files registered with the chamber.</p>
   </div>
-  <a href="{% url 'cases:create' %}" class="btn lex-btn-primary">+ Add New Case</a>
+  <a href="{% url 'cases:create' %}" class="btn lex-btn-primary"><i class="bi bi-plus-lg"></i> Add New Case</a>
 </div>
 
 <div class="card lex-card">
   <div class="card-header lex-card-header">
-    {% include "partials/search_form.html" with placeholder="Search by case number, title or client name" %}
+    <form method="get" class="row g-2 align-items-center" role="search">
+      <div class="col-12 col-lg-4">
+        <div class="position-relative">
+          <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted" style="left: 0.8rem" aria-hidden="true"></i>
+          <input type="search" name="q" value="{{ query }}" class="form-control ps-5"
+                 placeholder="Search by case number, title or client name" aria-label="Search">
+        </div>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <select name="status" class="form-select" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          {% for value in filter_options.status %}<option value="{{ value }}" {% if selected.status == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <select name="case_type" class="form-select" aria-label="Filter by case type">
+          <option value="">All types</option>
+          {% for value in filter_options.case_type %}<option value="{{ value }}" {% if selected.case_type == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2">
+        <select name="priority" class="form-select" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          {% for value in filter_options.priority %}<option value="{{ value }}" {% if selected.priority == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-3 col-lg-2 d-flex gap-2">
+        <button type="submit" class="btn lex-btn-outline flex-grow-1">Search</button>
+        {% if query or selected.status or selected.case_type or selected.priority %}
+          <a href="{% url 'cases:list' %}" class="btn btn-outline-secondary" title="Clear filters">Clear</a>
+        {% endif %}
+      </div>
+    </form>
   </div>
   <div class="card-body p-0">
     {% if cases %}
@@ -28,6 +62,7 @@
               <th scope="col">Case Type</th>
               <th scope="col">Court</th>
               <th scope="col">Filing Date</th>
+              <th scope="col">Priority</th>
               <th scope="col">Status</th>
               <th scope="col" class="text-end">Actions</th>
             </tr>
@@ -35,14 +70,15 @@
           <tbody>
             {% for c in cases %}
             <tr>
-              <td class="fw-semibold text-nowrap">{{ c.case_number }}</td>
+              <td class="fw-semibold text-nowrap"><a href="{% url 'cases:detail' c.pk %}">{{ c.case_number }}</a></td>
               <td>{{ c.title }}</td>
               <td>{{ c.client.name }}</td>
               <td>{{ c.advocate.name }}</td>
               <td>{{ c.get_case_type_display }}</td>
               <td>{{ c.court_name }}</td>
               <td class="text-nowrap">{{ c.filing_date|date:"d M Y" }}</td>
-              <td><span class="badge {{ c.status_badge_class }}">{{ c.get_status_display }}</span></td>
+              <td><span class="{{ c.priority|status_badge }}">{{ c.get_priority_display }}</span></td>
+              <td><span class="{{ c.status|status_badge }}">{{ c.get_status_display }}</span></td>
               <td class="text-end text-nowrap">
                 <a href="{% url 'cases:detail' c.pk %}" class="btn btn-sm lex-btn-outline">View</a>
                 <a href="{% url 'cases:update' c.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
@@ -58,10 +94,10 @@
         </table>
       </div>
       {% include "partials/pagination.html" %}
-    {% elif query %}
+    {% elif query or selected.status or selected.case_type or selected.priority %}
       <div class="lex-empty-state">
-        <strong>No cases match “{{ query }}”.</strong>
-        <div class="text-muted small">Try a different case number, title or client name.</div>
+        <strong>No cases match {% if query %}“{{ query }}”{% else %}these filters{% endif %}.</strong>
+        <div class="text-muted small">Try a different case number, title, client name or filter.</div>
       </div>
     {% else %}
       <div class="lex-empty-state">

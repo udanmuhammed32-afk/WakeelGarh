@@ -24,6 +24,15 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Case Management (with OOP case types) | ✅ Done | Member 3 |
 | Legal Acts and Sections (verified reference data, case linking) | ✅ Done | Member 4 |
 | Hearings (scheduling, conflict detection, case history) | ✅ Done | Member 5 |
+| Premium UI redesign (sidebar, breadcrumbs, toasts, legal-themed login) | ✅ Done | Upgrade |
+| Dashboard KPIs, charts, recent activity; global search; printable reports | ✅ Done | Upgrade |
+| Court Diary calendar, hearing outcome, case priority, case timeline | ✅ Done | Upgrade |
+| Case documents, internal notes, tasks/reminders, court directory, activity log | ✅ Done | Upgrade |
+
+Details: [docs/ui-redesign.md](docs/ui-redesign.md),
+[docs/new-features.md](docs/new-features.md),
+[docs/database-updates.md](docs/database-updates.md),
+[docs/testing.md](docs/testing.md).
 
 ## Technology Stack
 

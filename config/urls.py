@@ -18,5 +18,11 @@ urlpatterns = [
     path("cases/", include("cases.urls")),  # Member 3
     path("legal-sections/", include("legal_sections.urls")),  # Member 4
     path("hearings/", include("hearings.urls")),  # Member 5
+    # --- Feature upgrade modules ---
+    path("courts/", include("courts.urls")),
+    path("tasks/", include("tasks.urls")),
+    path("documents/", include("documents.urls")),
+    path("notes/", include("notes.urls")),
+    path("activity/", include("activity.urls")),
     path("", include("dashboard.urls")),
 ]

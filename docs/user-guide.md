@@ -116,6 +116,25 @@ time and save again. Back-to-back hearings, such as 10:00–11:00 followed by
 3. The case's **Hearing History** card shows all of its hearings.
 4. When a matter ends, open the case and click **Close Case**, then
    **Yes, Close Case**.
-5. Click **Logout** in the top menu when you finish.
+5. Click your name at the top right, then **Logout**, when you finish.
 
 `[Screenshot placeholder: 10-hearing-list.png — hearing list with filters]`
+
+## Step 11 — Use the new chamber tools
+
+| Where | What you can do |
+|---|---|
+| Top bar search box | Search clients, advocates, cases, Acts, sections and hearings at once. |
+| **Quick Add** (top bar) | Jump straight to any "add" form. |
+| **Court Diary** (sidebar) | See hearings by month, week or day; click a day's ⊕ to schedule on that date. |
+| Hearing page | After the hearing date, click **Mark Completed** or **Mark Adjourned**. |
+| Case page → **Documents** | **Upload** a petition, order, notice etc. (PDF/Word/image, max 10 MB); download or delete it later. |
+| Case page → **Internal Notes** | Add staff-only notes. Only the author can edit or delete a note. |
+| Case page → **Case Timeline** | See the case's recorded history (created, filed, hearings, uploads, status changes). |
+| **Tasks** (sidebar) | Add reminders with due date and priority; filter Overdue; click **Complete** when done. |
+| **Court Directory** (sidebar) | Keep a list of courts; the case form suggests these names. |
+| **Reports** (sidebar) | Case/client/advocate/hearing summaries; **Print Reports** prints them. |
+| **Activity Log** (sidebar) | See who added or changed what, and when. |
+| Case form → **Priority** | Mark a case Normal, Important or Urgent; filter the case list by it. |
+
+Full details: docs/new-features.md.

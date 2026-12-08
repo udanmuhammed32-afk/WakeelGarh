@@ -3,8 +3,9 @@
 {% block title %}Legal Sections — {{ case.case_number }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
+    <div class="lex-eyebrow">Legal Library</div>
     <h1 class="h3 mb-1 lex-heading">Manage Legal Sections</h1>
     <p class="text-muted mb-0">Case {{ case.case_number }} — {{ case.title }} · Client: {{ case.client.name }}</p>
   </div>

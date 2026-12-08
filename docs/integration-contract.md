@@ -22,6 +22,14 @@ modules independently, and they will only fit together if everyone uses the
 | Member 3 | `cases`          | `CaseFile`                 | Done            |
 | Member 4 | `legal_sections` | `LegalAct`, `LegalSection`, `CaseLegalSection` | Done |
 | Member 5 | `hearings`       | `Hearing`                  | Done            |
+| Upgrade  | `activity`       | `ActivityLog`              | Done            |
+| Upgrade  | `courts`         | `Court`                    | Done            |
+| Upgrade  | `tasks`          | `Task`                     | Done            |
+| Upgrade  | `documents`      | `Document`                 | Done            |
+| Upgrade  | `notes`          | `CaseNote`                 | Done            |
+
+The "Upgrade" apps were added by the UI redesign and feature enhancement; see
+docs/new-features.md and docs/database-updates.md.
 
 All apps are already created and listed in `INSTALLED_APPS`. You do **not**
 need to run `startapp` or edit `config/settings.py`.
@@ -60,6 +68,10 @@ Also has `case_type` (Criminal/Civil/Family), `court_name`, `filing_date`,
 `description`, `created_at`, `updated_at`. Reverse names: `client.cases`,
 `advocate.cases`. See docs/member-3-case-management.md.
 
+> **Addition (upgrade):** `priority` (Normal/Important/Urgent, default Normal).
+> Optional in `CaseForm` (missing → Normal). New reverse names: `case.documents`,
+> `case.notes`, `case.tasks`, `case.activities`.
+
 > **Contract change (Member 3, agreed safest option):** the case ↔ section
 > many-to-many is defined on **`LegalSection`** (Member 4), not on `CaseFile`,
 > because `LegalSection` did not exist when `CaseFile` was built:
@@ -96,6 +108,7 @@ Also: `summary`, `keywords`, `is_active`, `source_url`, `is_verified`,
 | `end_time`     | `TimeField`                         | Must be after `start_time` (DB check constraint). |
 | `courtroom`    | `CharField(150)`, optional          | **Shown on the dashboard.** Replaces the earlier `court`. |
 | `remarks`      | `CharField(255)`, optional          | Short note. |
+| `status`       | `CharField(20)` Scheduled/Completed/Adjourned | **Added by the upgrade**, default Scheduled. Set only via `hearings:status` (POST), not the form. |
 
 > **Change (Member 5):** `hearing_time` → `start_time` + `end_time` and `court` →
 > `courtroom`, as required by the Member 5 specification. `dashboard/services.py`,
@@ -103,8 +116,10 @@ Also: `summary`, `keywords`, `is_active`, `source_url`, `is_verified`,
 > `hearings.services.ConflictDetector` blocks overlapping hearings for the same
 > advocate (back-to-back hearings, e.g. 10:00–11:00 then 11:00–12:00, are allowed).
 > URLs: `hearings:list`, `hearings:create` (`?case=<id>` prefills), `hearings:update`,
-> `hearings:delete` (POST). There is no hearing detail page; a hearing's
-> `get_absolute_url` is its case's detail page, which shows a "Hearing History" card.
+> `hearings:delete` (POST). A hearing's `get_absolute_url` is still its case's
+> detail page ("Hearing History" card). **Upgrade:** `hearings:detail`
+> (`/hearings/<pk>/`, via `get_detail_url()`), `hearings:status` (POST) and
+> `hearings:calendar` (`/hearings/calendar/`, Court Diary) were added.
 
 ## 3. Relationships
 
@@ -156,6 +171,11 @@ Added by Members 2 and 3: `clients:list/create/detail/update/delete`,
 Added by Member 4: `legal_sections:list` (acts), `act_detail`, `section_detail`,
 `search`, `manage_case_sections` (`/legal-sections/cases/<case_id>/`),
 `remove_case_section` (POST).
+Added by the upgrade: `dashboard:search` (`/search/`), `dashboard:reports`
+(`/reports/`), `hearings:detail/status/calendar`, `courts:list/create/detail/update`,
+`tasks:list/create/update/complete/delete`,
+`documents:list/create/detail/download/delete`, `notes:create/update/delete`,
+`activity:list`. Full table in docs/new-features.md.
 
 URL prefixes (already written, commented out, in `config/urls.py`):
 

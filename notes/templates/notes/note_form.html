@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Internal Note{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-6">
+    <div class="lex-eyebrow">Case {{ note.case.case_number }}</div>
+    <h1 class="h3 mb-1 lex-heading">Edit Internal Note</h1>
+    <p class="lex-required-note mb-4"><span class="lex-internal-label">Internal · Staff only</span> This note is never shared with the client.</p>
+
+    <div class="card lex-card lex-form-card">
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}{% include "partials/form_field.html" %}{% endfor %}
+          <div class="lex-form-actions">
+            <a href="{{ note.get_absolute_url }}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary">Save Note</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

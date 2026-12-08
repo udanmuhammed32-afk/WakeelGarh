@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}{% if court %}Edit Court{% else %}Add Court{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-6">
+    <div class="lex-eyebrow">Court Directory</div>
+    <h1 class="h3 mb-1 lex-heading">{% if court %}Edit {{ court.name }}{% else %}Add Court{% endif %}</h1>
+    <p class="lex-required-note mb-4"><i class="bi bi-info-circle"></i> Fields marked <span class="text-danger">*</span> are required.</p>
+
+    <div class="card lex-card lex-form-card">
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name == 'court_type' or field.name == 'city' %}col-md-6{% else %}col-12{% endif %}">
+                {% include "partials/form_field.html" %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="lex-form-actions">
+            <a href="{% if court %}{% url 'courts:detail' court.pk %}{% else %}{% url 'courts:list' %}{% endif %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary">{% if court %}Save Changes{% else %}Save Court{% endif %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

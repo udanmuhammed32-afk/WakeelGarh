@@ -13,11 +13,12 @@ No changes are needed here when Members 2-5 add their models, as long as they
 follow docs/integration-contract.md.
 """
 
+import datetime
 import logging
 
 from django.apps import apps
 from django.core.exceptions import FieldError
-from django.db import DatabaseError, transaction
+from django.db import DatabaseError, models, transaction
 from django.utils import timezone
 
 logger = logging.getLogger(__name__)
@@ -98,12 +99,230 @@ def get_upcoming_hearings(limit=UPCOMING_HEARINGS_LIMIT):
         return [], False
 
 
+# ---------------------------------------------------------------------------
+# Feature upgrade: extra metrics, charts and recent records.
+# Every query goes through _safe(), so a missing or incompatible model simply
+# gives an empty result instead of breaking the dashboard.
+# ---------------------------------------------------------------------------
+
+RECENT_LIMIT = 5
+CHART_MONTHS = 6
+
+
+def _safe(label, query, default):
+    try:
+        with transaction.atomic():
+            return query()
+    except (DatabaseError, FieldError, AttributeError, LookupError) as exc:
+        logger.info("Dashboard could not load %s: %s", label, exc)
+        return default
+
+
+def _bars(rows):
+    """[(label, count), ...] -> list of dicts with a width percentage for CSS bars."""
+    top = max((count for _label, count in rows), default=0)
+    return [
+        {"label": label, "count": count, "pct": round(count * 100 / top) if top else 0}
+        for label, count in rows
+    ]
+
+
+def get_case_metrics():
+    case_model = get_model_or_none("cases", "CaseFile")
+    if case_model is None:
+        return {"active": 0, "closed": 0}
+    objects = case_model.objects
+    return {
+        "active": _safe("active cases", lambda: objects.exclude(status="Closed").count(), 0),
+        "closed": _safe("closed cases", lambda: objects.filter(status="Closed").count(), 0),
+    }
+
+
+def get_task_metrics():
+    task_model = get_model_or_none("tasks", "Task")
+    if task_model is None:
+        return {"pending": 0, "overdue": 0}
+    return {
+        "pending": _safe("pending tasks", lambda: task_model.objects.open().count(), 0),
+        "overdue": _safe("overdue tasks", lambda: task_model.objects.overdue().count(), 0),
+    }
+
+
+def get_metric_cards():
+    """The second row of dashboard cards (real counts only)."""
+    cases = get_case_metrics()
+    tasks = get_task_metrics()
+    return [
+        {
+            "key": "active_cases",
+            "title": "Active Cases",
+            "count": cases["active"],
+            "icon": "bi-folder2-open",
+            "url_name": "cases:list",
+            "tone": "navy",
+        },
+        {
+            "key": "closed_cases",
+            "title": "Closed Cases",
+            "count": cases["closed"],
+            "icon": "bi-folder-check",
+            "url_name": "cases:list",
+            "tone": "slate",
+        },
+        {
+            "key": "pending_tasks",
+            "title": "Pending Tasks",
+            "count": tasks["pending"],
+            "icon": "bi-list-check",
+            "url_name": "tasks:list",
+            "tone": "gold",
+        },
+        {
+            "key": "overdue_tasks",
+            "title": "Overdue Tasks",
+            "count": tasks["overdue"],
+            "icon": "bi-exclamation-octagon",
+            "url_name": "tasks:list",
+            "tone": "danger",
+        },
+    ]
+
+
+def _count_by(model, field, choices):
+    counts = {value: 0 for value in choices}
+    for row in model.objects.values(field).annotate(total=models.Count("id")):
+        counts[row[field]] = row["total"]
+    return list(counts.items())
+
+
+def get_chart_data():
+    """Data for the four dashboard charts. Empty lists when cases are unavailable."""
+    case_model = get_model_or_none("cases", "CaseFile")
+    advocate_model = get_model_or_none("advocates", "Advocate")
+    charts = {"by_status": [], "by_type": [], "monthly": [], "workload": []}
+    if case_model is None:
+        return charts
+
+    status_choices = getattr(getattr(case_model, "Status", None), "values", [])
+    type_choices = getattr(getattr(case_model, "CaseType", None), "values", [])
+    charts["by_status"] = _bars(
+        _safe("cases by status", lambda: _count_by(case_model, "status", status_choices), [])
+    )
+    charts["by_type"] = _bars(
+        _safe("cases by type", lambda: _count_by(case_model, "case_type", type_choices), [])
+    )
+
+    # Cases filed per month for the last CHART_MONTHS months (by filing date).
+    today = timezone.localdate()
+    months = []
+    year, month = today.year, today.month
+    for _ in range(CHART_MONTHS):
+        months.append((year, month))
+        year, month = (year, month - 1) if month > 1 else (year - 1, 12)
+    months.reverse()
+    first_day = datetime.date(months[0][0], months[0][1], 1)
+
+    def monthly():
+        counts = {key: 0 for key in months}
+        dates = case_model.objects.filter(filing_date__gte=first_day).values_list(
+            "filing_date", flat=True
+        )
+        for filed in dates:
+            if (filed.year, filed.month) in counts:
+                counts[(filed.year, filed.month)] += 1
+        return [
+            (datetime.date(y, m, 1).strftime("%b %Y"), total) for (y, m), total in counts.items()
+        ]
+
+    charts["monthly"] = _bars(_safe("monthly cases", monthly, []))
+
+    if advocate_model is not None:
+        charts["workload"] = _bars(
+            _safe(
+                "advocate workload",
+                lambda: [
+                    (a.name, a.open_cases)
+                    for a in advocate_model.objects.annotate(
+                        open_cases=models.Count("cases", filter=~models.Q(cases__status="Closed"))
+                    ).order_by("-open_cases", "name")[:6]
+                ],
+                [],
+            )
+        )
+    return charts
+
+
+def get_todays_hearings():
+    hearing_model = get_module_model("hearings")
+    if hearing_model is None:
+        return []
+    today = timezone.localdate()
+    return _safe(
+        "today's hearings",
+        lambda: list(
+            hearing_model.objects.filter(hearing_date=today)
+            .select_related("case", "advocate")
+            .order_by("start_time")
+        ),
+        [],
+    )
+
+
+def get_recent_records():
+    case_model = get_model_or_none("cases", "CaseFile")
+    client_model = get_model_or_none("clients", "Client")
+    task_model = get_model_or_none("tasks", "Task")
+    activity_model = get_model_or_none("activity", "ActivityLog")
+    recent = {"cases": [], "clients": [], "tasks": [], "activities": []}
+    if case_model is not None:
+        recent["cases"] = _safe(
+            "recent cases",
+            lambda: list(
+                case_model.objects.select_related("client").order_by("-created_at")[:RECENT_LIMIT]
+            ),
+            [],
+        )
+    if client_model is not None:
+        recent["clients"] = _safe(
+            "recent clients",
+            lambda: list(client_model.objects.order_by("-created_at")[:RECENT_LIMIT]),
+            [],
+        )
+    if task_model is not None:
+        recent["tasks"] = _safe(
+            "pending tasks",
+            lambda: list(
+                task_model.objects.open().select_related("case").order_by("due_date")[:RECENT_LIMIT]
+            ),
+            [],
+        )
+    if activity_model is not None:
+        recent["activities"] = _safe(
+            "recent activity",
+            lambda: list(
+                activity_model.objects.select_related("user").prefetch_related("related_object")[:8]
+            ),
+            [],
+        )
+    return recent
+
+
 def get_dashboard_context():
     cards = get_summary_cards()
     hearings, hearings_integrated = get_upcoming_hearings()
+    recent = get_recent_records()
     return {
         "summary_cards": cards,
         "module_status": {card["key"]: card["integrated"] for card in cards},
         "upcoming_hearings": hearings,
         "hearings_integrated": hearings_integrated,
+        # Feature upgrade
+        "metric_cards": get_metric_cards(),
+        "charts": get_chart_data(),
+        "todays_hearings": get_todays_hearings(),
+        "recent_cases": recent["cases"],
+        "recent_clients": recent["clients"],
+        "pending_tasks": recent["tasks"],
+        "recent_activities": recent["activities"],
+        "today": timezone.localdate(),
     }

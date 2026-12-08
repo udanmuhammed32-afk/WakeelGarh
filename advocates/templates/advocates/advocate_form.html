@@ -6,9 +6,9 @@
 <div class="row justify-content-center">
   <div class="col-12 col-lg-8 col-xl-6">
     <h1 class="h3 mb-1 lex-heading">Add New Advocate</h1>
-    <p class="text-muted mb-4">Fields marked <span class="text-danger">*</span> are required.</p>
+    <p class="lex-required-note mb-4"><i class="bi bi-info-circle"></i> Fields marked <span class="text-danger">*</span> are required.</p>
 
-    <div class="card lex-card">
+    <div class="card lex-card lex-form-card">
       <div class="card-body p-4">
         {% if form.non_field_errors %}
           <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
@@ -20,7 +20,7 @@
             {% include "partials/form_field.html" %}
           {% endfor %}
 
-          <div class="d-flex justify-content-end gap-2 mt-4">
+          <div class="lex-form-actions">
             <a href="{% url 'advocates:list' %}" class="btn btn-outline-secondary">Cancel</a>
             <button type="submit" class="btn lex-btn-primary">Save Advocate</button>
           </div>

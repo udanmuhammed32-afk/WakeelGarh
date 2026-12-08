@@ -1,28 +1,42 @@
 {% extends "base.html" %}
+{% load lex_ui %}
 
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
-<div class="lex-page-header mb-4">
-  <h1 class="h3 mb-1 lex-heading">Welcome to LexChamber</h1>
-  <p class="text-muted mb-0">Law Chamber Management Overview</p>
-</div>
+{# ---------- Welcome banner + quick actions ---------- #}
+<section class="lex-welcome lex-page-header mb-4">
+  <div class="position-relative">
+    <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
+    <h1 class="h3 mb-1 lex-heading">Welcome to LexChamber</h1>
+    <p class="text-muted mb-0">Law Chamber Management Overview</p>
+  </div>
+  <div class="lex-quick-actions" aria-label="Quick actions">
+    <a href="{% url 'clients:create' %}" class="btn btn-sm"><i class="bi bi-person-plus"></i> Add Client</a>
+    <a href="{% url 'advocates:create' %}" class="btn btn-sm"><i class="bi bi-person-badge"></i> Add Advocate</a>
+    <a href="{% url 'cases:create' %}" class="btn btn-sm"><i class="bi bi-folder-plus"></i> Register Case</a>
+    <a href="{% url 'hearings:create' %}" class="btn btn-sm"><i class="bi bi-calendar-plus"></i> Schedule Hearing</a>
+    {% if perms.legal_sections.add_legalsection %}
+      <a href="{% url 'admin:legal_sections_legalsection_add' %}" class="btn btn-sm"><i class="bi bi-journal-plus"></i> Add Legal Section</a>
+    {% else %}
+      <a href="{% url 'legal_sections:list' %}" class="btn btn-sm" title="Legal sections are added by an administrator after verification"><i class="bi bi-journal-bookmark"></i> Legal Library</a>
+    {% endif %}
+    <a href="{% url 'documents:create' %}" class="btn btn-sm"><i class="bi bi-file-earmark-arrow-up"></i> Upload Document</a>
+  </div>
+</section>
 
-<div class="row g-3 g-lg-4 mb-4">
+{# ---------- Module summary cards (Members 2-5) ---------- #}
+<div class="row g-3 mb-3">
   {% for card in summary_cards %}
   <div class="col-12 col-sm-6 col-xl-3">
+    <a class="lex-kpi-link" href="{% if card.key == 'hearings' %}{% url 'hearings:list' %}{% else %}{% url card.key|add:':list' %}{% endif %}">
     <div class="card lex-card lex-stat-card h-100" data-module="{{ card.key }}">
       <div class="card-body d-flex align-items-center gap-3">
         <div class="lex-stat-icon" aria-hidden="true">
-          {% if card.key == "clients" %}
-            <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z"/></svg>
-          {% elif card.key == "advocates" %}
-            <svg viewBox="0 0 24 24"><path d="M12 2 3 6v2h18V6l-9-4ZM5 10v7h2v-7H5Zm6 0v7h2v-7h-2Zm6 0v7h2v-7h-2ZM3 19v2h18v-2H3Z"/></svg>
-          {% elif card.key == "cases" %}
-            <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg>
-          {% else %}
-            <svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 8h14v10H5V10Z"/></svg>
-          {% endif %}
+          {% if card.key == "clients" %}<i class="bi bi-people"></i>
+          {% elif card.key == "advocates" %}<i class="bi bi-person-badge"></i>
+          {% elif card.key == "cases" %}<i class="bi bi-briefcase"></i>
+          {% else %}<i class="bi bi-calendar-event"></i>{% endif %}
         </div>
         <div>
           <div class="lex-stat-title">{{ card.title }}</div>
@@ -33,55 +47,302 @@
         </div>
       </div>
     </div>
+    </a>
   </div>
   {% endfor %}
 </div>
 
-<div class="card lex-card">
-  <div class="card-header lex-card-header">
-    <h2 class="h5 mb-0">Upcoming Hearings</h2>
+{# ---------- Case and task metrics ---------- #}
+<div class="row g-3 mb-4">
+  {% for card in metric_cards %}
+  <div class="col-6 col-xl-3">
+    <a class="lex-kpi-link" href="{% url card.url_name %}{% if card.key == 'overdue_tasks' %}?show=overdue{% elif card.key == 'closed_cases' %}?status=Closed{% endif %}">
+    <div class="card lex-card lex-metric-card lex-tone-{{ card.tone }} h-100" data-metric="{{ card.key }}">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="lex-stat-icon" aria-hidden="true"><i class="bi {{ card.icon }}"></i></div>
+        <div>
+          <div class="lex-stat-title">{{ card.title }}</div>
+          <div class="lex-stat-value">{{ card.count }}</div>
+        </div>
+      </div>
+    </div>
+    </a>
   </div>
-  <div class="card-body p-0">
-    {% if not hearings_integrated %}
-      <div class="lex-empty-state">
-        <strong>Hearings module pending integration.</strong>
-        <div class="text-muted small">Upcoming hearings will appear here once the Hearings module (Member 5) is integrated.</div>
+  {% endfor %}
+</div>
+
+{# ---------- Today's hearings + upcoming hearings ---------- #}
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-sun"></i> Today's Hearings</h2>
+        <a href="{% url 'hearings:calendar' %}?view=day" class="lex-link-more">Court Diary</a>
       </div>
-    {% elif upcoming_hearings %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0 lex-table">
-          <thead>
-            <tr>
-              <th scope="col">Case Number</th>
-              <th scope="col">Case Title</th>
-              <th scope="col">Advocate</th>
-              <th scope="col">Hearing Date</th>
-              <th scope="col">Start Time</th>
-              <th scope="col">End Time</th>
-              <th scope="col">Courtroom</th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for hearing in upcoming_hearings %}
-            <tr>
-              <td class="fw-semibold"><a href="{% url 'cases:detail' hearing.case_id %}">{{ hearing.case.case_number }}</a></td>
-              <td>{{ hearing.case.title }}</td>
-              <td>{{ hearing.advocate.name }}</td>
-              <td>{{ hearing.hearing_date|date:"d M Y" }}</td>
-              <td class="text-nowrap">{{ hearing.start_time|time:"h:i A" }}</td>
-              <td class="text-nowrap">{{ hearing.end_time|time:"h:i A" }}</td>
-              <td>{{ hearing.courtroom|default:"&mdash;" }}</td>
-            </tr>
+      {% if todays_hearings %}
+        <ul class="lex-list">
+          {% for h in todays_hearings %}
+          <li>
+            <div class="lex-time-block">{{ h.start_time|time:"h:i" }}<small>{{ h.start_time|time:"A" }}</small></div>
+            <div class="min-w-0">
+              <a class="lex-list-title" href="{% url 'hearings:detail' h.pk %}">{{ h.case.case_number }}</a>
+              <div class="lex-list-meta">{{ h.case.title|truncatechars:40 }}</div>
+              <div class="lex-list-meta"><i class="bi bi-person"></i> {{ h.advocate.name }}{% if h.courtroom %} · {{ h.courtroom }}{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact">
+          <strong>No hearings today.</strong>
+          <div class="text-muted small">Nothing is listed in the court diary for today.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-calendar-week"></i> Upcoming Hearings</h2>
+        <a href="{% url 'hearings:list' %}" class="lex-link-more">View all</a>
+      </div>
+      <div class="card-body p-0">
+        {% if not hearings_integrated %}
+          <div class="lex-empty-state">
+            <strong>Hearings module pending integration.</strong>
+            <div class="text-muted small">Upcoming hearings will appear here once the Hearings module (Member 5) is integrated.</div>
+          </div>
+        {% elif upcoming_hearings %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 lex-table">
+              <thead>
+                <tr>
+                  <th scope="col">Case Number</th>
+                  <th scope="col">Case Title</th>
+                  <th scope="col">Advocate</th>
+                  <th scope="col">Hearing Date</th>
+                  <th scope="col">Start Time</th>
+                  <th scope="col">End Time</th>
+                  <th scope="col">Courtroom</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for hearing in upcoming_hearings %}
+                <tr>
+                  <td class="fw-semibold text-nowrap"><a href="{% url 'cases:detail' hearing.case_id %}">{{ hearing.case.case_number }}</a></td>
+                  <td>{{ hearing.case.title }}</td>
+                  <td>{{ hearing.advocate.name }}</td>
+                  <td class="text-nowrap">{{ hearing.hearing_date|date:"d M Y" }}</td>
+                  <td class="text-nowrap">{{ hearing.start_time|time:"h:i A" }}</td>
+                  <td class="text-nowrap">{{ hearing.end_time|time:"h:i A" }}</td>
+                  <td>{{ hearing.courtroom|default:"&mdash;" }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="lex-empty-state">
+            <strong>No upcoming hearings.</strong>
+            <div class="text-muted small">There are no hearings scheduled for today or later.</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---------- Charts (CSS only, real counts) ---------- #}
+<div class="row g-4 mb-4">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-pie-chart"></i> Cases by Status</h2></div>
+      <div class="card-body">
+        {% if charts.by_status %}
+          <div class="lex-bars">
+            {% for bar in charts.by_status %}
+            <div class="lex-bar-row">
+              <span class="lex-bar-label">{{ bar.label }}</span>
+              <span class="lex-bar-track"><span class="lex-bar-fill {% if not bar.count %}is-zero{% endif %}" style="width: {{ bar.pct }}%"></span></span>
+              <span class="lex-bar-count">{{ bar.count }}</span>
+            </div>
             {% endfor %}
-          </tbody>
-        </table>
+          </div>
+        {% else %}<p class="text-muted small mb-0">No case data available.</p>{% endif %}
       </div>
-    {% else %}
-      <div class="lex-empty-state">
-        <strong>No upcoming hearings.</strong>
-        <div class="text-muted small">There are no hearings scheduled for today or later.</div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-diagram-3"></i> Cases by Type</h2></div>
+      <div class="card-body">
+        {% if charts.by_type %}
+          <div class="lex-bars lex-bars-gold">
+            {% for bar in charts.by_type %}
+            <div class="lex-bar-row">
+              <span class="lex-bar-label">{{ bar.label }}</span>
+              <span class="lex-bar-track"><span class="lex-bar-fill {% if not bar.count %}is-zero{% endif %}" style="width: {{ bar.pct }}%"></span></span>
+              <span class="lex-bar-count">{{ bar.count }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        {% else %}<p class="text-muted small mb-0">No case data available.</p>{% endif %}
       </div>
-    {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-bar-chart"></i> Monthly Case Activity</h2></div>
+      <div class="card-body">
+        {% if charts.monthly %}
+          <div class="lex-columns" role="img" aria-label="Cases filed per month">
+            {% for bar in charts.monthly %}
+            <div class="lex-column" title="{{ bar.label }}: {{ bar.count }} case{{ bar.count|pluralize }} filed">
+              <span class="lex-column-value">{{ bar.count }}</span>
+              <span class="lex-column-bar {% if not bar.count %}is-zero{% endif %}" style="height: {% if bar.count %}{{ bar.pct }}{% else %}2{% endif %}%"></span>
+              <span class="lex-column-label">{{ bar.label|slice:":3" }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="text-muted small mb-0 mt-2">Cases filed per month (by filing date).</p>
+        {% else %}<p class="text-muted small mb-0">No case data available.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-workspace"></i> Advocate Workload</h2></div>
+      <div class="card-body">
+        {% if charts.workload %}
+          <div class="lex-bars">
+            {% for bar in charts.workload %}
+            <div class="lex-bar-row">
+              <span class="lex-bar-label" title="{{ bar.label }}">{{ bar.label }}</span>
+              <span class="lex-bar-track"><span class="lex-bar-fill {% if not bar.count %}is-zero{% endif %}" style="width: {{ bar.pct }}%"></span></span>
+              <span class="lex-bar-count">{{ bar.count }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <p class="text-muted small mb-0 mt-2">Active (not closed) cases per advocate.</p>
+        {% else %}<p class="text-muted small mb-0">No advocate data available.</p>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---------- Recent records ---------- #}
+<div class="row g-4">
+  <div class="col-12 col-lg-6 col-xxl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> Recent Cases</h2>
+        <a href="{% url 'cases:list' %}" class="lex-link-more">All cases</a>
+      </div>
+      {% if recent_cases %}
+        <ul class="lex-list">
+          {% for c in recent_cases %}
+          <li>
+            <div class="lex-list-icon"><i class="bi bi-folder2"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'cases:detail' c.pk %}">{{ c.case_number }}</a>
+              <div class="lex-list-meta">{{ c.title|truncatechars:38 }}</div>
+            </div>
+            <span class="{{ c.status|status_badge }}">{{ c.status }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No cases yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 col-xxl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-people"></i> Recently Added Clients</h2>
+        <a href="{% url 'clients:list' %}" class="lex-link-more">All clients</a>
+      </div>
+      {% if recent_clients %}
+        <ul class="lex-list">
+          {% for client in recent_clients %}
+          <li>
+            <span class="lex-avatar">{{ client.name|initials }}</span>
+            <div class="min-w-0">
+              <a class="lex-list-title" href="{% url 'clients:detail' client.pk %}">{{ client.name }}</a>
+              <div class="lex-list-meta">Added {{ client.created_at|date:"d M Y" }}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No clients yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 col-xxl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-list-check"></i> Pending Tasks</h2>
+        <a href="{% url 'tasks:list' %}" class="lex-link-more">All tasks</a>
+      </div>
+      {% if pending_tasks %}
+        <ul class="lex-list">
+          {% for task in pending_tasks %}
+          <li>
+            <div class="lex-list-icon"><i class="bi {% if task.is_overdue %}bi-exclamation-circle text-danger{% else %}bi-circle{% endif %}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'tasks:update' task.pk %}">{{ task.title|truncatechars:40 }}</a>
+              <div class="lex-list-meta">
+                Due {{ task.due_date|date:"d M Y" }}{% if task.case %} · {{ task.case.case_number }}{% endif %}
+              </div>
+            </div>
+            {% if task.is_overdue %}<span class="lex-badge lex-badge-overdue">Overdue</span>{% else %}<span class="{{ task.priority|status_badge }}">{{ task.priority }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact">
+          <strong>No pending tasks.</strong>
+          <div><a href="{% url 'tasks:create' %}" class="small">Add a task</a></div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 col-xxl-3">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-clock-history"></i> Recent Activities</h2>
+        <a href="{% url 'activity:list' %}" class="lex-link-more">Activity log</a>
+      </div>
+      {% if recent_activities %}
+        <ul class="lex-list">
+          {% for entry in recent_activities %}
+          <li>
+            <div class="lex-list-icon"><i class="bi {{ entry.icon }}"></i></div>
+            <div class="min-w-0">
+              <div class="lex-list-title">{{ entry.get_action_display }}</div>
+              <div class="lex-list-meta">
+                {% with url=entry.target_url %}{% if url %}<a href="{{ url }}">{{ entry.description|truncatechars:60 }}</a>{% else %}{{ entry.description|truncatechars:60 }}{% endif %}{% endwith %}
+              </div>
+              <div class="lex-list-meta">{{ entry.created_at|timesince }} ago{% if entry.user %} · {{ entry.user.get_username }}{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact">
+          <strong>No activity recorded yet.</strong>
+          <div class="text-muted small">New actions will appear here as staff work.</div>
+        </div>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock %}

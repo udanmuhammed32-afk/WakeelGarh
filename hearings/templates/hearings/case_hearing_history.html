@@ -1,9 +1,9 @@
 {# "Hearing History" card for Member 3's case detail page (rendered by the case_hearing_history tag). #}
 <div class="card lex-card mb-4" id="hearing-history">
   <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
-    <h2 class="h5 mb-0">Hearing History</h2>
+    <h2 class="h5 mb-0"><i class="bi bi-calendar-event"></i> Hearing History</h2>
     {% if not case.is_closed %}
-      <a href="{% url 'hearings:create' %}?case={{ case.pk }}" class="btn btn-sm lex-btn-primary">Schedule Hearing</a>
+      <a href="{% url 'hearings:create' %}?case={{ case.pk }}" class="btn btn-sm lex-btn-primary"><i class="bi bi-calendar-plus"></i> Schedule Hearing</a>
     {% endif %}
   </div>
   <div class="card-body p-0">
@@ -18,17 +18,19 @@
               <th scope="col">Advocate</th>
               <th scope="col">Courtroom</th>
               <th scope="col">Remarks</th>
+              <th scope="col">Status</th>
             </tr>
           </thead>
           <tbody>
             {% for h in hearings %}
             <tr>
-              <td class="text-nowrap">{{ h.hearing_date|date:"d M Y" }}</td>
+              <td class="text-nowrap"><a href="{% url 'hearings:detail' h.pk %}">{{ h.hearing_date|date:"d M Y" }}</a></td>
               <td class="text-nowrap">{{ h.start_time|time:"h:i A" }}</td>
               <td class="text-nowrap">{{ h.end_time|time:"h:i A" }}</td>
               <td>{{ h.advocate.name }}</td>
               <td>{{ h.courtroom|default:"—" }}</td>
               <td class="small">{{ h.remarks|default:"—" }}</td>
+              <td><span class="lex-badge lex-badge-{{ h.status|lower }}">{{ h.get_status_display }}</span></td>
             </tr>
             {% endfor %}
           </tbody>

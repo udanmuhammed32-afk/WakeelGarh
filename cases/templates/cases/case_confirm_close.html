@@ -8,7 +8,7 @@
     <div class="card lex-card">
       <div class="card-body p-4">
         {% if case.can_be_closed %}
-          <h1 class="h4 mb-3 lex-heading">Close Case</h1>
+          <h1 class="h4 mb-3 lex-heading"><i class="bi bi-folder-check"></i> Close Case</h1>
           <p>Are you sure you want to close this case?</p>
           <ul class="list-unstyled bg-light rounded p-3 mb-3">
             <li><strong>{{ case.case_number }}</strong> — {{ case.title }}</li>

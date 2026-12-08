@@ -3,9 +3,13 @@
 {% block title %}Legal Acts{% endblock %}
 
 {% block content %}
-<div class="mb-4">
+<div class="lex-page-header">
+  <div>
+  <div class="lex-eyebrow">Reference</div>
   <h1 class="h3 mb-1 lex-heading">Legal Acts &amp; Sections</h1>
   <p class="text-muted mb-0">Pakistani legal acts and selected sections, for reference.</p>
+  </div>
+  <a href="{% url 'legal_sections:search' %}" class="btn lex-btn-primary"><i class="bi bi-search"></i> Search Sections</a>
 </div>
 
 {% include "legal_sections/_reference_notice.html" %}
@@ -18,7 +22,7 @@
 </div>
 
 <div class="card lex-card">
-  <div class="card-header lex-card-header"><h2 class="h5 mb-0">Legal Acts</h2></div>
+  <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-journal-bookmark"></i> Legal Acts</h2></div>
   <div class="card-body p-0">
     {% if acts %}
       <div class="table-responsive">

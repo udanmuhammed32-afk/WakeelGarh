@@ -74,6 +74,12 @@ LEXCHAMBER_APPS = [
     "cases",  # Member 3
     "legal_sections",  # Member 4
     "hearings",  # Member 5
+    # --- Chamber features added in the UI redesign / feature upgrade ---
+    "activity",  # activity log and case timeline
+    "courts",  # court directory
+    "tasks",  # tasks and reminders
+    "documents",  # case documents (private uploads)
+    "notes",  # internal case notes
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LEXCHAMBER_APPS
@@ -101,6 +107,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                # Sidebar highlight and breadcrumbs for every page.
+                "dashboard.context_processors.navigation",
             ],
         },
     },
@@ -153,6 +161,15 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"  # used only by `collectstatic`
+
+# ---------------------------------------------------------------------------
+# Uploaded case documents
+# ---------------------------------------------------------------------------
+# Files are stored in media/ (ignored by Git). There is deliberately NO public
+# MEDIA_URL route: documents are only downloadable through the staff-only
+# documents:download view, which checks the login first.
+MEDIA_ROOT = BASE_DIR / "media"
+DOCUMENT_MAX_UPLOAD_MB = 10
 
 # ---------------------------------------------------------------------------
 # Production security defaults (active whenever DEBUG is False)

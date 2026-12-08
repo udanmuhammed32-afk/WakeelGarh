@@ -1,19 +1,22 @@
 {% extends "base.html" %}
+{% load lex_ui %}
 
 {% block title %}Advocates{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
+    <div class="lex-eyebrow">Chamber</div>
     <h1 class="h3 mb-1 lex-heading">Advocate Management</h1>
     <p class="text-muted mb-0">All advocates working with the chamber.</p>
   </div>
-  <a href="{% url 'advocates:create' %}" class="btn lex-btn-primary">+ Add New Advocate</a>
+  <a href="{% url 'advocates:create' %}" class="btn lex-btn-primary"><i class="bi bi-plus-lg"></i> Add New Advocate</a>
 </div>
 
 <div class="card lex-card">
-  <div class="card-header lex-card-header">
+  <div class="card-header lex-card-header lex-toolbar">
     {% include "partials/search_form.html" with placeholder="Search by name, phone, email or specialization" %}
+    <span class="text-muted small">{{ paginator.count }} advocate{{ paginator.count|pluralize }}</span>
   </div>
   <div class="card-body p-0">
     {% if advocates %}
@@ -27,18 +30,25 @@
               <th scope="col">Email</th>
               <th scope="col">Specialization</th>
               <th scope="col">Bar Registration Number</th>
+              <th scope="col">Active Cases</th>
               <th scope="col" class="text-end">Actions</th>
             </tr>
           </thead>
           <tbody>
             {% for a in advocates %}
             <tr>
-              <td>#{{ a.pk }}</td>
-              <td class="fw-semibold">{{ a.name }}</td>
+              <td class="text-muted">#{{ a.pk }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="lex-avatar">{{ a.name|initials }}</span>
+                  <a href="{% url 'advocates:detail' a.pk %}" class="fw-semibold">{{ a.name }}</a>
+                </div>
+              </td>
               <td class="text-nowrap">{{ a.phone }}</td>
               <td>{{ a.email|default:"—" }}</td>
-              <td>{{ a.specialization|default:"—" }}</td>
+              <td>{% if a.specialization %}<span class="lex-chip">{{ a.specialization }}</span>{% else %}—{% endif %}</td>
               <td>{{ a.bar_registration_number|default:"—" }}</td>
+              <td><span class="lex-chip">{{ a.active_case_count }}</span></td>
               <td class="text-end">
                 <a href="{% url 'advocates:detail' a.pk %}" class="btn btn-sm lex-btn-outline">View</a>
               </td>

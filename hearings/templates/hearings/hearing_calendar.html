@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Court Diary{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Court Diary</div>
+    <h1 class="h3 mb-1 lex-heading">{{ title }}</h1>
+    <p class="text-muted mb-0">{{ total }} hearing{{ total|pluralize }} in this {{ view }}.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <div class="btn-group lex-filter-group" role="group" aria-label="Calendar view">
+      {% for key, label in views.items %}
+        <a href="?view={{ key }}&amp;date={{ anchor|date:'Y-m-d' }}" class="btn btn-sm {% if view == key %}lex-btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+    <div class="btn-group" role="group" aria-label="Move through the calendar">
+      <a href="?view={{ view }}&amp;date={{ previous|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary" aria-label="Previous"><i class="bi bi-chevron-left"></i></a>
+      <a href="?view={{ view }}&amp;date={{ today|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary">Today</a>
+      <a href="?view={{ view }}&amp;date={{ following|date:'Y-m-d' }}" class="btn btn-sm btn-outline-secondary" aria-label="Next"><i class="bi bi-chevron-right"></i></a>
+    </div>
+    <a href="{% url 'hearings:create' %}?date={{ anchor|date:'Y-m-d' }}" class="btn btn-sm lex-btn-primary"><i class="bi bi-plus-lg"></i> Schedule Hearing</a>
+  </div>
+</div>
+
+<div class="card lex-card">
+  {% if view == "day" %}
+    {% with day=weeks.0.0 %}
+    <div class="card-body p-0">
+      {% if day.hearings %}
+        <ul class="lex-list">
+          {% for h in day.hearings %}
+          <li>
+            <div class="lex-time-block">{{ h.start_time|time:"h:i" }}<small>{{ h.start_time|time:"A" }} – {{ h.end_time|time:"h:i A" }}</small></div>
+            <div class="flex-grow-1">
+              <a class="lex-list-title" href="{% url 'hearings:detail' h.pk %}">{{ h.case.case_number }} — {{ h.case.title }}</a>
+              <div class="lex-list-meta"><i class="bi bi-person"></i> {{ h.advocate.name }}{% if h.courtroom %} · <i class="bi bi-geo-alt"></i> {{ h.courtroom }}{% endif %}</div>
+            </div>
+            <span class="lex-badge lex-badge-{{ h.status|lower }}">{{ h.get_status_display }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state">
+          <strong>No hearings on this day.</strong>
+          <div class="mt-2"><a href="{% url 'hearings:create' %}?date={{ day.date|date:'Y-m-d' }}" class="btn btn-sm lex-btn-primary">Schedule a hearing</a></div>
+        </div>
+      {% endif %}
+    </div>
+    {% endwith %}
+  {% else %}
+    <div class="lex-cal {% if view == 'week' %}lex-cal-week{% endif %}" role="grid" aria-label="{{ title }}">
+      {% for name in weekday_names %}<div class="lex-cal-head" role="columnheader">{{ name }}</div>{% endfor %}
+      {% for week in weeks %}
+        {% for day in week %}
+        <div class="lex-cal-day{% if not day.in_period %} is-outside{% endif %}{% if day.is_today %} is-today{% endif %}" role="gridcell">
+          <div class="lex-cal-top">
+            <a class="lex-cal-num" href="?view=day&amp;date={{ day.date|date:'Y-m-d' }}" title="Open {{ day.date|date:'d M Y' }}">{% if view == "week" %}{{ day.date|date:"d M" }}{% else %}{{ day.date|date:"j" }}{% endif %}</a>
+            {% if not day.is_past %}
+              <a class="lex-cal-add" href="{% url 'hearings:create' %}?date={{ day.date|date:'Y-m-d' }}" title="Schedule a hearing on {{ day.date|date:'d M Y' }}" aria-label="Schedule a hearing on {{ day.date|date:'d M Y' }}"><i class="bi bi-plus-circle"></i></a>
+            {% endif %}
+          </div>
+          {% for h in day.hearings %}
+            <a class="lex-cal-event is-{{ h.timing }} is-{{ h.status|lower }}" href="{% url 'hearings:detail' h.pk %}"
+               title="{{ h.case.case_number }} · {{ h.start_time|time:'h:i A' }}–{{ h.end_time|time:'h:i A' }} · {{ h.advocate.name }}{% if h.courtroom %} · {{ h.courtroom }}{% endif %}">
+              <strong>{{ h.start_time|time:"H:i" }}</strong> <span class="lex-cal-text">{{ h.case.case_number }}{% if view == "week" %}<br><span class="small">{{ h.advocate.name }}</span>{% endif %}</span>
+            </a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+  {% endif %}
+  <div class="card-footer d-flex flex-wrap justify-content-between gap-2">
+    <div class="lex-cal-legend">
+      <span class="lex-legend-today">Today</span>
+      <span class="lex-legend-upcoming">Upcoming</span>
+      <span class="lex-legend-past">Past</span>
+    </div>
+    <span class="small text-muted">Click a hearing to open it. Advocate double-booking is still checked when you schedule.</span>
+  </div>
+</div>
+{% endblock %}

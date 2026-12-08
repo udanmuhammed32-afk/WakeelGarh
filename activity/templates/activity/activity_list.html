@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Log{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Reference</div>
+    <h1 class="h3 mb-1 lex-heading">Activity Log</h1>
+    <p class="text-muted mb-0">Important actions recorded by LexChamber, newest first.</p>
+  </div>
+  <form method="get" class="d-flex gap-2">
+    <select name="action" class="form-select form-select-sm" aria-label="Filter by action" onchange="this.form.submit()">
+      <option value="">All actions</option>
+      {% for value, label in actions %}<option value="{{ value }}" {% if selected_action == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit" class="btn btn-sm lex-btn-outline">Filter</button></noscript>
+  </form>
+</div>
+
+<div class="card lex-card">
+  {% if activities %}
+    <ul class="lex-list">
+      {% for entry in activities %}
+      <li>
+        <div class="lex-list-icon"><i class="bi {{ entry.icon }}"></i></div>
+        <div class="flex-grow-1 min-w-0">
+          <div class="lex-list-title">{{ entry.get_action_display }}</div>
+          <div>{% with url=entry.target_url %}{% if url %}<a href="{{ url }}">{{ entry.description }}</a>{% else %}{{ entry.description }}{% endif %}{% endwith %}</div>
+          <div class="lex-list-meta">
+            {{ entry.created_at|date:"d M Y, h:i A" }}
+            · {{ entry.user.get_username|default:"System" }}
+            {% if entry.case %} · Case <a href="{% url 'cases:detail' entry.case_id %}">{{ entry.case.case_number }}</a>{% endif %}
+          </div>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% include "partials/pagination_qs.html" %}
+  {% else %}
+    <div class="lex-empty-state">
+      <strong>No activity recorded yet.</strong>
+      <div class="text-muted small">Adding clients, registering cases, scheduling hearings and uploading documents will appear here.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

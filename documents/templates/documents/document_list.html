@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Documents{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Case Work</div>
+    <h1 class="h3 mb-1 lex-heading">Document Management</h1>
+    <p class="text-muted mb-0">Case files stored privately &mdash; downloadable by signed-in chamber staff only.</p>
+  </div>
+  <a href="{% url 'documents:create' %}" class="btn lex-btn-primary"><i class="bi bi-upload"></i> Upload Document</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <form method="get" class="row g-2 align-items-center" role="search">
+      <div class="col-12 col-md-6">
+        <div class="position-relative">
+          <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted" style="left: 0.8rem" aria-hidden="true"></i>
+          <input type="search" name="q" value="{{ query }}" class="form-control ps-5" placeholder="Search by document title, case number or case title" aria-label="Search documents">
+        </div>
+      </div>
+      <div class="col-8 col-md-4">
+        <select name="category" class="form-select" aria-label="Filter by category">
+          <option value="">All categories</option>
+          {% for value in categories %}<option value="{{ value }}" {% if selected_category == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn lex-btn-outline flex-grow-1">Filter</button>
+        {% if query or selected_category %}<a href="{% url 'documents:list' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if documents %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle lex-table mb-0">
+          <thead><tr><th>Document</th><th>Category</th><th>Case</th><th>Uploaded</th><th>By</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for doc in documents %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></span>
+                  <div>
+                    <a href="{% url 'documents:detail' doc.pk %}">{{ doc.title }}</a>
+                    <span class="lex-cell-sub">{{ doc.extension }}</span>
+                  </div>
+                </div>
+              </td>
+              <td><span class="lex-chip">{{ doc.category }}</span></td>
+              <td class="text-nowrap"><a href="{% url 'cases:detail' doc.case_id %}">{{ doc.case.case_number }}</a></td>
+              <td class="text-nowrap">{{ doc.uploaded_at|date:"d M Y" }}</td>
+              <td>{{ doc.uploaded_by.get_username|default:"—" }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'documents:download' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
+                <a href="{% url 'documents:delete' doc.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination_qs.html" %}
+    {% elif query or selected_category %}
+      <div class="lex-empty-state"><strong>No documents match your filters.</strong></div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No documents uploaded yet.</strong>
+        <div class="text-muted small mb-3">Upload petitions, court orders, notices, evidence or agreements for a case.</div>
+        <a href="{% url 'documents:create' %}" class="btn btn-sm lex-btn-primary">Upload Document</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

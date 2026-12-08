@@ -27,6 +27,11 @@ class CaseFile(models.Model):
         DECIDED = "Decided"
         CLOSED = "Closed"
 
+    class Priority(models.TextChoices):
+        NORMAL = "Normal"
+        IMPORTANT = "Important"
+        URGENT = "Urgent"
+
     STATUS_BADGES = {
         Status.DRAFTING: "text-bg-secondary",
         Status.FILED: "text-bg-primary",
@@ -62,6 +67,10 @@ class CaseFile(models.Model):
     # Default is "Filed" because a filing date is required for every case.
     status = models.CharField("Status", max_length=20, choices=Status.choices, default=Status.FILED)
     description = models.TextField("Description", blank=True)
+    # Added in the feature upgrade; existing cases default to Normal.
+    priority = models.CharField(
+        "Priority", max_length=20, choices=Priority.choices, default=Priority.NORMAL
+    )
     created_at = models.DateTimeField("Created", auto_now_add=True)
     updated_at = models.DateTimeField("Last Updated", auto_now=True)
 
@@ -123,6 +132,11 @@ class CaseFile(models.Model):
         self.status = self.Status.CLOSED
         self.save(update_fields=["status", "updated_at"])
         return True
+
+    @property
+    def is_active(self):
+        """Any case that is not Closed counts as active."""
+        return not self.is_closed
 
     @property
     def status_badge_class(self):

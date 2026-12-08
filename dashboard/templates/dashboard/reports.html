@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Reports &amp; Analytics</div>
+    <h1 class="h3 mb-1 lex-heading">Chamber Reports</h1>
+    <p class="text-muted mb-0">Generated {{ generated_at|date:"d M Y, h:i A" }} from current records.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 lex-no-print">
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-list-ul"></i> Jump to</button>
+      <ul class="dropdown-menu lex-dropdown">
+        <li><a class="dropdown-item" href="#report-status">Cases by status</a></li>
+        <li><a class="dropdown-item" href="#report-type">Cases by type</a></li>
+        <li><a class="dropdown-item" href="#report-advocates">Advocates &amp; active cases</a></li>
+        <li><a class="dropdown-item" href="#report-hearings">Upcoming hearing schedule</a></li>
+        <li><a class="dropdown-item" href="#report-finished">Decided &amp; closed cases</a></li>
+        <li><a class="dropdown-item" href="#report-clients">Clients list</a></li>
+      </ul>
+    </div>
+    <button type="button" class="btn lex-btn-primary" data-lex-print><i class="bi bi-printer"></i> Print Reports</button>
+  </div>
+</div>
+
+<div class="lex-print-only mb-3">
+  <h1 class="h4">LexChamber — Chamber Reports</h1>
+  <p>Generated {{ generated_at|date:"d M Y, h:i A" }}</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-6 lex-report-section" id="report-status">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-pie-chart"></i> Cases by Status</h2></div>
+      <table class="table lex-table mb-0">
+        <thead><tr><th>Status</th><th class="text-end">Cases</th><th class="text-end">Share</th></tr></thead>
+        <tbody>
+          {% for row in cases_by_status %}
+          <tr><td><span class="{{ row.label|status_badge }}">{{ row.label }}</span></td><td class="text-end fw-semibold">{{ row.count }}</td><td class="text-end text-muted">{{ row.pct }}%</td></tr>
+          {% endfor %}
+          <tr class="fw-bold"><td>Total</td><td class="text-end">{{ total_cases }}</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-6 lex-report-section" id="report-type">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-diagram-3"></i> Cases by Type</h2></div>
+      <table class="table lex-table mb-0">
+        <thead><tr><th>Case Type</th><th class="text-end">Cases</th><th class="text-end">Share</th></tr></thead>
+        <tbody>
+          {% for row in cases_by_type %}
+          <tr><td>{{ row.label }}</td><td class="text-end fw-semibold">{{ row.count }}</td><td class="text-end text-muted">{{ row.pct }}%</td></tr>
+          {% endfor %}
+          <tr class="fw-bold"><td>Total</td><td class="text-end">{{ total_cases }}</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-12 lex-report-section" id="report-advocates">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-badge"></i> Advocates and Active Case Counts</h2></div>
+      {% if advocates %}
+      <div class="table-responsive">
+        <table class="table lex-table mb-0">
+          <thead><tr><th>Advocate</th><th>Specialization</th><th>Bar Registration</th><th class="text-end">Active Cases</th><th class="text-end">Total Cases</th></tr></thead>
+          <tbody>
+            {% for a in advocates %}
+            <tr><td><a href="{% url 'advocates:detail' a.pk %}">{{ a.name }}</a></td><td>{{ a.specialization|default:"—" }}</td><td>{{ a.bar_registration_number|default:"—" }}</td><td class="text-end fw-semibold">{{ a.active_cases }}</td><td class="text-end">{{ a.total_cases }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No advocates registered.</strong></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 lex-report-section" id="report-hearings">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-week"></i> Upcoming Hearing Schedule</h2></div>
+      {% if upcoming_hearings %}
+      <div class="table-responsive">
+        <table class="table lex-table mb-0">
+          <thead><tr><th>Date</th><th>Time</th><th>Case</th><th>Advocate</th><th>Courtroom</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for h in upcoming_hearings %}
+            <tr><td class="text-nowrap">{{ h.hearing_date|date:"D, d M Y" }}</td><td class="text-nowrap">{{ h.start_time|time:"h:i A" }} – {{ h.end_time|time:"h:i A" }}</td><td><a href="{% url 'hearings:detail' h.pk %}">{{ h.case.case_number }}</a><span class="lex-cell-sub">{{ h.case.title }}</span></td><td>{{ h.advocate.name }}</td><td>{{ h.courtroom|default:"—" }}</td><td>{{ h.status }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No upcoming hearings.</strong></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 lex-report-section" id="report-finished">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder-check"></i> Decided and Closed Cases</h2></div>
+      {% if finished_cases %}
+      <div class="table-responsive">
+        <table class="table lex-table mb-0">
+          <thead><tr><th>Case Number</th><th>Title</th><th>Client</th><th>Advocate</th><th>Status</th><th>Last Updated</th></tr></thead>
+          <tbody>
+            {% for c in finished_cases %}
+            <tr><td class="text-nowrap"><a href="{% url 'cases:detail' c.pk %}">{{ c.case_number }}</a></td><td>{{ c.title }}</td><td>{{ c.client.name }}</td><td>{{ c.advocate.name }}</td><td><span class="{{ c.status|status_badge }}">{{ c.status }}</span></td><td class="text-nowrap">{{ c.updated_at|date:"d M Y" }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No decided or closed cases yet.</strong></div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 lex-report-section" id="report-clients">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-people"></i> Clients List</h2></div>
+      {% if clients %}
+      <div class="table-responsive">
+        <table class="table lex-table mb-0">
+          <thead><tr><th>Client</th><th>Phone</th><th>Email</th><th class="text-end">Cases</th><th>Registered</th></tr></thead>
+          <tbody>
+            {% for c in clients %}
+            <tr><td><a href="{% url 'clients:detail' c.pk %}">{{ c.name }}</a></td><td class="text-nowrap">{{ c.phone }}</td><td>{{ c.email|default:"—" }}</td><td class="text-end">{{ c.case_count }}</td><td class="text-nowrap">{{ c.created_at|date:"d M Y" }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No clients registered.</strong></div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,11 +1,14 @@
 from django.contrib import messages
 from django.contrib.messages.views import SuccessMessageMixin
-from django.db.models import ProtectedError, Q, RestrictedError
+from django.db.models import Count, ProtectedError, Q, RestrictedError
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 
 from accounts.permissions import StaffRequiredMixin
+from activity.models import ActivityLog
+from activity.services import log_activity
+from hearings.models import Hearing
 
 from .forms import ClientForm
 from .models import Client
@@ -18,7 +21,12 @@ class ClientListView(StaffRequiredMixin, ListView):
     paginate_by = 10
 
     def get_queryset(self):
-        queryset = super().get_queryset()
+        queryset = (
+            super()
+            .get_queryset()
+            .annotate(case_count=Count("cases"))
+            .order_by(*Client._meta.ordering)  # aggregates ignore Meta.ordering
+        )
         query = self.request.GET.get("q", "").strip()
         if query:
             queryset = queryset.filter(
@@ -37,6 +45,18 @@ class ClientDetailView(StaffRequiredMixin, DetailView):
     template_name = "clients/client_detail.html"
     context_object_name = "client_obj"
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        cases = self.object.cases.select_related("advocate")
+        context["client_cases"] = cases
+        context["active_case_count"] = cases.exclude(status="Closed").count()
+        context["client_hearings"] = (
+            Hearing.objects.filter(case__client=self.object)
+            .select_related("case", "advocate")
+            .order_by("-hearing_date", "-start_time")[:15]
+        )
+        return context
+
 
 class ClientCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
     model = Client
@@ -44,6 +64,16 @@ class ClientCreateView(StaffRequiredMixin, SuccessMessageMixin, CreateView):
     template_name = "clients/client_form.html"
     success_url = reverse_lazy("clients:list")
     success_message = "Client “%(name)s” was added successfully."
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        log_activity(
+            self.request.user,
+            ActivityLog.Action.CLIENT_ADDED,
+            obj=self.object,
+            description=f"Client “{self.object.name}” was added.",
+        )
+        return response
 
 
 class ClientUpdateView(StaffRequiredMixin, SuccessMessageMixin, UpdateView):

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Tasks{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Case Work</div>
+    <h1 class="h3 mb-1 lex-heading">Tasks &amp; Reminders</h1>
+    <p class="text-muted mb-0">
+      {{ counts.pending }} open · <span class="{% if counts.overdue %}text-danger fw-semibold{% endif %}">{{ counts.overdue }} overdue</span> · {{ counts.completed }} completed
+    </p>
+  </div>
+  <a href="{% url 'tasks:create' %}" class="btn lex-btn-primary"><i class="bi bi-plus-lg"></i> Add Task</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <form method="get" class="row g-2 align-items-center" role="search">
+      <div class="col-12 col-xl-auto">
+        <div class="btn-group lex-filter-group" role="group" aria-label="Show tasks">
+          {% for key, label in filters.items %}
+            <a href="{% querystring show=key page=None %}" class="btn btn-sm {% if show == key %}lex-btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}{% if key == "overdue" and counts.overdue %} <span class="badge text-bg-danger">{{ counts.overdue }}</span>{% endif %}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <input type="hidden" name="show" value="{{ show }}">
+      <div class="col-12 col-md">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by title, case number or advocate" aria-label="Search tasks">
+      </div>
+      <div class="col-8 col-md-3 col-xl-2">
+        <select name="priority" class="form-select" aria-label="Filter by priority">
+          <option value="">Any priority</option>
+          {% for value in priorities %}<option value="{{ value }}" {% if selected_priority == value %}selected{% endif %}>{{ value }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-auto d-flex gap-2">
+        <button type="submit" class="btn lex-btn-outline">Filter</button>
+        {% if query or selected_priority %}<a href="?show={{ show }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if tasks %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle lex-table mb-0">
+          <thead><tr><th>Task</th><th>Related Case</th><th>Assigned Advocate</th><th>Due Date</th><th>Priority</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+          <tbody>
+            {% for task in tasks %}
+            <tr>
+              <td>
+                <span class="fw-semibold">{{ task.title }}</span>
+                {% if task.description %}<span class="lex-cell-sub">{{ task.description|truncatechars:70 }}</span>{% endif %}
+              </td>
+              <td class="text-nowrap">{% if task.case %}<a href="{% url 'cases:detail' task.case_id %}">{{ task.case.case_number }}</a>{% else %}—{% endif %}</td>
+              <td>{{ task.advocate.name|default:"—" }}</td>
+              <td class="text-nowrap">
+                {{ task.due_date|date:"d M Y" }}
+                {% if task.is_overdue %}<span class="lex-badge lex-badge-overdue ms-1">Overdue</span>{% elif task.due_date == today and not task.is_completed %}<span class="lex-badge lex-badge-important ms-1">Today</span>{% endif %}
+              </td>
+              <td><span class="{{ task.priority|status_badge }}">{{ task.priority }}</span></td>
+              <td><span class="{{ task.status|status_badge }}">{{ task.status }}</span></td>
+              <td class="text-end text-nowrap">
+                {% if not task.is_completed %}
+                <form method="post" action="{% url 'tasks:complete' task.pk %}" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-check2"></i> Complete</button>
+                </form>
+                {% endif %}
+                <a href="{% url 'tasks:update' task.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'tasks:delete' task.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination_qs.html" %}
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>{% if query or selected_priority %}No tasks match your filters.{% elif show == "overdue" %}No overdue tasks.{% elif show == "completed" %}No completed tasks yet.{% else %}No open tasks.{% endif %}</strong>
+        <div class="text-muted small mb-3">Tasks help the chamber keep track of filings, follow-ups and deadlines.</div>
+        <a href="{% url 'tasks:create' %}" class="btn btn-sm lex-btn-primary">Add Task</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -3,9 +3,10 @@
 {% block title %}{{ section.act.short_name }} s.{{ section.section_number }}{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="lex-page-header">
   <div>
-    <span class="badge text-bg-light border mb-2">Legal Reference</span>
+    <div class="lex-eyebrow">Legal Library</div>
+    <span class="lex-badge lex-badge-filed mb-2">Legal Reference</span>
     <h1 class="h3 mb-1 lex-heading">Section {{ section.section_number }} — {{ section.heading }}</h1>
     <p class="text-muted mb-0">{{ section.act.name }}</p>
   </div>
