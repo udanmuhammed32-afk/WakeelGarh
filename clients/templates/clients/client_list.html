@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Clients{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">Client Management</h1>
+    <p class="text-muted mb-0">All clients registered with the chamber.</p>
+  </div>
+  <a href="{% url 'clients:create' %}" class="btn lex-btn-primary">+ Add New Client</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    {% include "partials/search_form.html" with placeholder="Search by name, phone or email" %}
+  </div>
+  <div class="card-body p-0">
+    {% if clients %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Client ID</th>
+              <th scope="col">Client Name</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Email</th>
+              <th scope="col">Address</th>
+              <th scope="col">Registration Date</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in clients %}
+            <tr>
+              <td>#{{ c.pk }}</td>
+              <td class="fw-semibold">{{ c.name }}</td>
+              <td class="text-nowrap">{{ c.phone }}</td>
+              <td>{{ c.email|default:"—" }}</td>
+              <td>{{ c.address|truncatechars:40 }}</td>
+              <td class="text-nowrap">{{ c.created_at|date:"d M Y" }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'clients:detail' c.pk %}" class="btn btn-sm lex-btn-outline">View</a>
+                <a href="{% url 'clients:update' c.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'clients:delete' c.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination.html" %}
+    {% elif query %}
+      <div class="lex-empty-state">
+        <strong>No clients match “{{ query }}”.</strong>
+        <div class="text-muted small">Try a different name, phone number or email.</div>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No clients registered yet.</strong>
+        <div class="text-muted small mb-3">Add your first client to get started.</div>
+        <a href="{% url 'clients:create' %}" class="btn btn-sm lex-btn-primary">Add New Client</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

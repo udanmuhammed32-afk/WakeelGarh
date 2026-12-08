@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Advocates{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">Advocate Management</h1>
+    <p class="text-muted mb-0">All advocates working with the chamber.</p>
+  </div>
+  <a href="{% url 'advocates:create' %}" class="btn lex-btn-primary">+ Add New Advocate</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    {% include "partials/search_form.html" with placeholder="Search by name, phone, email or specialization" %}
+  </div>
+  <div class="card-body p-0">
+    {% if advocates %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Advocate ID</th>
+              <th scope="col">Advocate Name</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Email</th>
+              <th scope="col">Specialization</th>
+              <th scope="col">Bar Registration Number</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in advocates %}
+            <tr>
+              <td>#{{ a.pk }}</td>
+              <td class="fw-semibold">{{ a.name }}</td>
+              <td class="text-nowrap">{{ a.phone }}</td>
+              <td>{{ a.email|default:"—" }}</td>
+              <td>{{ a.specialization|default:"—" }}</td>
+              <td>{{ a.bar_registration_number|default:"—" }}</td>
+              <td class="text-end">
+                <a href="{% url 'advocates:detail' a.pk %}" class="btn btn-sm lex-btn-outline">View</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% include "partials/pagination.html" %}
+    {% elif query %}
+      <div class="lex-empty-state">
+        <strong>No advocates match “{{ query }}”.</strong>
+        <div class="text-muted small">Try a different name, phone, email or specialization.</div>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No advocates registered yet.</strong>
+        <div class="text-muted small mb-3">Add your first advocate to get started.</div>
+        <a href="{% url 'advocates:create' %}" class="btn btn-sm lex-btn-primary">Add New Advocate</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

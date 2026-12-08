@@ -20,7 +20,7 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 |----------------|--------------|----------|
 | Staff login / logout | ✅ Done | Member 1 |
 | Dashboard (summary cards + upcoming hearings) | ✅ Done | Member 1 |
-| Clients and Advocates | In progress | Member 2 |
+| Clients and Advocates | ✅ Done | Member 2 |
 | Case Management | In progress | Member 3 |
 | Legal Acts and Sections | In progress | Member 4 |
 | Hearings | In progress | Member 5 |
@@ -99,7 +99,17 @@ To create additional staff accounts later: log in at
 http://127.0.0.1:8000/admin/ → **Users** → **Add user**, then tick
 **Staff status** and save. Users without *Staff status* cannot log in.
 
-### 7. Start the server
+### 7. (Optional) Load sample data
+
+```bash
+uv run python manage.py seed_clients
+uv run python manage.py seed_advocates
+```
+
+These add a few **fictional** clients and advocates for demonstrations. Running
+them again does not create duplicates.
+
+### 8. Start the server
 
 ```bash
 uv run python manage.py runserver
@@ -122,6 +132,19 @@ logging in you will see the dashboard. Press `Ctrl + C` to stop the server.
 | System check                | `uv run python manage.py check` |
 | Lint                        | `uv run ruff check .` |
 | Format                      | `uv run ruff format .` |
+
+## Testing clients and advocates manually
+
+1. Log in and click **Clients** in the navbar → **+ Add New Client**.
+2. Submit the empty form → red "This field is required." messages appear.
+3. Enter a bad email such as `abc` → "Enter a valid email address."
+4. Fill in valid data → you return to the list with a green success message.
+5. Use the search box to find the client by name, phone or email.
+6. Click **View**, then **Edit Client**, change the phone and save.
+7. Click **Delete** → a confirmation page appears; confirm to delete.
+8. Do the same with **Advocates** (add, list, search, view). Try adding two
+   advocates with the same bar registration number → an error is shown.
+9. Open the dashboard → *Total Clients* and *Total Advocates* show the real counts.
 
 ## Testing authentication manually
 

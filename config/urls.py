@@ -13,8 +13,8 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     # --- Team module URLs: uncomment when your app's urls.py is ready ---
-    # path("clients/", include("clients.urls")),  # Member 2
-    # path("advocates/", include("advocates.urls")),  # Member 2
+    path("clients/", include("clients.urls")),  # Member 2
+    path("advocates/", include("advocates.urls")),  # Member 2
     # path("cases/", include("cases.urls")),  # Member 3
     # path("legal-sections/", include("legal_sections.urls")),  # Member 4
     # path("hearings/", include("hearings.urls")),  # Member 5

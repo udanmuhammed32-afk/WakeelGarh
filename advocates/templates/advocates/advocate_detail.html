@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}{{ advocate.name }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">{{ advocate.name }}</h1>
+    <p class="text-muted mb-0">Advocate details</p>
+  </div>
+  <a href="{% url 'advocates:list' %}" class="btn btn-outline-secondary">Back to Advocates</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4 col-lg-3">Advocate ID</dt>
+      <dd class="col-sm-8 col-lg-9">#{{ advocate.pk }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Name</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.name }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Phone</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.phone }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Email</dt>
+      <dd class="col-sm-8 col-lg-9">{% if advocate.email %}<a href="mailto:{{ advocate.email }}">{{ advocate.email }}</a>{% else %}—{% endif %}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Bar Registration Number</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.bar_registration_number|default:"—" }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Specialization</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.specialization|default:"—" }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Address</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.address|default:"—"|linebreaksbr }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Registration Date</dt>
+      <dd class="col-sm-8 col-lg-9">{{ advocate.created_at|date:"d M Y, h:i A" }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Last Updated</dt>
+      <dd class="col-sm-8 col-lg-9 mb-0">{{ advocate.updated_at|date:"d M Y, h:i A" }}</dd>
+    </dl>
+  </div>
+</div>
+{% endblock %}

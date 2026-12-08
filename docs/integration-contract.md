@@ -17,8 +17,8 @@ modules independently, and they will only fit together if everyone uses the
 |----------|------------------|----------------------------|-----------------|
 | Member 1 | `accounts`       | — (uses Django's `User`)   | Done            |
 | Member 1 | `dashboard`      | — (no models)              | Done            |
-| Member 2 | `clients`        | `Client`                   | To be built     |
-| Member 2 | `advocates`      | `Advocate`                 | To be built     |
+| Member 2 | `clients`        | `Client`                   | Done            |
+| Member 2 | `advocates`      | `Advocate`                 | Done            |
 | Member 3 | `cases`          | `CaseFile`                 | To be built     |
 | Member 4 | `legal_sections` | `LegalAct`, `LegalSection` | To be built     |
 | Member 5 | `hearings`       | `Hearing`                  | To be built     |
@@ -31,15 +31,21 @@ need to run `startapp` or edit `config/settings.py`.
 Only the fields below are **required by other modules** (the dashboard and
 other members read them). You may add any extra fields you need.
 
-### `clients.Client` (Member 2)
+### `clients.Client` (Member 2) — implemented
 | Field  | Type        | Notes                                  |
 |--------|-------------|----------------------------------------|
-| `name` | `CharField` | Full name. `__str__` should return it. |
+| `name` | `CharField` | Full name. `__str__` returns it.       |
 
-### `advocates.Advocate` (Member 2)
+Also has `phone`, `email`, `address`, `created_at`, `updated_at`
+(see docs/member-2-database-design.md).
+
+### `advocates.Advocate` (Member 2) — implemented
 | Field  | Type        | Notes                                                      |
 |--------|-------------|------------------------------------------------------------|
 | `name` | `CharField` | Full name. **Shown on the dashboard.** `__str__` returns it. |
+
+Also has `phone`, `email`, `bar_registration_number` (unique when set),
+`specialization`, `address`, `created_at`, `updated_at`.
 
 ### `cases.CaseFile` (Member 3)
 | Field         | Type                                     | Notes                                |
@@ -157,6 +163,13 @@ def client_list(request): ...
   `lex-btn-primary`, `lex-btn-outline`, `lex-heading`, `lex-empty-state`.
 - Delete forms can use `<form method="post" data-confirm="Delete this record?">`
   — `static/js/main.js` shows a confirmation dialog.
+- Reusable partials (added with Member 2):
+  `{% include "partials/form_field.html" %}` inside `{% for field in form %}`,
+  `{% include "partials/search_form.html" with placeholder="..." %}` and
+  `{% include "partials/pagination.html" %}` (keeps `?q=` when paging; the
+  view must put `query` in the context).
+- `clients.forms.BootstrapFormMixin` adds Bootstrap classes and red error
+  borders to any ModelForm.
 - Use Django messages (`messages.success(request, "...")`); `base.html`
   displays them.
 

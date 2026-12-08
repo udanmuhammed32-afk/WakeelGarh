@@ -1,0 +1,6 @@
+{# Search box for list pages. Pass: placeholder. Uses `query` and `request.path` from context. #}
+<form method="get" action="{{ request.path }}" class="d-flex gap-2" role="search">
+  <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="{{ placeholder }}" aria-label="Search">
+  <button type="submit" class="btn lex-btn-outline">Search</button>
+  {% if query %}<a href="{{ request.path }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+</form>
