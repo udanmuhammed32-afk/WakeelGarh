@@ -23,7 +23,7 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Clients and Advocates | ✅ Done | Member 2 |
 | Case Management (with OOP case types) | ✅ Done | Member 3 |
 | Legal Acts and Sections (verified reference data, case linking) | ✅ Done | Member 4 |
-| Hearings | In progress | Member 5 |
+| Hearings (scheduling, conflict detection, case history) | ✅ Done | Member 5 |
 
 ## Technology Stack
 

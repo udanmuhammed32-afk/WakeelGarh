@@ -21,7 +21,7 @@ modules independently, and they will only fit together if everyone uses the
 | Member 2 | `advocates`      | `Advocate`                 | Done            |
 | Member 3 | `cases`          | `CaseFile`                 | Done            |
 | Member 4 | `legal_sections` | `LegalAct`, `LegalSection`, `CaseLegalSection` | Done |
-| Member 5 | `hearings`       | `Hearing`                  | To be built     |
+| Member 5 | `hearings`       | `Hearing`                  | Done            |
 
 All apps are already created and listed in `INSTALLED_APPS`. You do **not**
 need to run `startapp` or edit `config/settings.py`.
@@ -89,11 +89,22 @@ Also: `summary`, `keywords`, `is_active`, `source_url`, `is_verified`,
 ### `hearings.Hearing` (Member 5)
 | Field          | Type                                | Notes                                     |
 |----------------|-------------------------------------|-------------------------------------------|
-| `case`         | `ForeignKey("cases.CaseFile")`      | One case → many hearings.                 |
-| `advocate`     | `ForeignKey("advocates.Advocate")`  | Advocate attending the hearing.           |
+| `case`         | `ForeignKey("cases.CaseFile")`      | One case → many hearings (PROTECT, `related_name="hearings"`). |
+| `advocate`     | `ForeignKey("advocates.Advocate")`  | Must be the case's assigned advocate (PROTECT, `related_name="hearings"`). |
 | `hearing_date` | `DateField`                         | **Used by the dashboard** (today/future). |
-| `hearing_time` | `TimeField`                         | **Used by the dashboard** (sorting).      |
-| `court`        | `CharField`                         | Court name. **Shown on the dashboard.**   |
+| `start_time`   | `TimeField`                         | **Used by the dashboard** (sorting). Replaces the earlier `hearing_time`. |
+| `end_time`     | `TimeField`                         | Must be after `start_time` (DB check constraint). |
+| `courtroom`    | `CharField(150)`, optional          | **Shown on the dashboard.** Replaces the earlier `court`. |
+| `remarks`      | `CharField(255)`, optional          | Short note. |
+
+> **Change (Member 5):** `hearing_time` → `start_time` + `end_time` and `court` →
+> `courtroom`, as required by the Member 5 specification. `dashboard/services.py`,
+> the dashboard template and the dashboard tests were updated to match.
+> `hearings.services.ConflictDetector` blocks overlapping hearings for the same
+> advocate (back-to-back hearings, e.g. 10:00–11:00 then 11:00–12:00, are allowed).
+> URLs: `hearings:list`, `hearings:create` (`?case=<id>` prefills), `hearings:update`,
+> `hearings:delete` (POST). There is no hearing detail page; a hearing's
+> `get_absolute_url` is its case's detail page, which shows a "Hearing History" card.
 
 ## 3. Relationships
 
@@ -117,7 +128,8 @@ Client 1 ──── * CaseFile * ──── 1 Advocate
 references avoid circular imports and let each app be built independently.
 
 Recommended `on_delete`: `PROTECT` for `Client`/`Advocate`/`LegalAct` (do not
-lose case history by accident), `CASCADE` for `Hearing.case`.
+lose case history by accident). `Hearing.case` also uses `PROTECT`, so a case
+with hearings cannot be deleted by accident.
 
 ## 4. URL naming convention
 

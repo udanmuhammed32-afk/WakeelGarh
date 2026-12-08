@@ -56,19 +56,21 @@
               <th scope="col">Case Title</th>
               <th scope="col">Advocate</th>
               <th scope="col">Hearing Date</th>
-              <th scope="col">Hearing Time</th>
-              <th scope="col">Court</th>
+              <th scope="col">Start Time</th>
+              <th scope="col">End Time</th>
+              <th scope="col">Courtroom</th>
             </tr>
           </thead>
           <tbody>
             {% for hearing in upcoming_hearings %}
             <tr>
-              <td class="fw-semibold">{{ hearing.case.case_number }}</td>
+              <td class="fw-semibold"><a href="{% url 'cases:detail' hearing.case_id %}">{{ hearing.case.case_number }}</a></td>
               <td>{{ hearing.case.title }}</td>
               <td>{{ hearing.advocate.name }}</td>
               <td>{{ hearing.hearing_date|date:"d M Y" }}</td>
-              <td>{{ hearing.hearing_time|time:"h:i A"|default:"&mdash;" }}</td>
-              <td>{{ hearing.court }}</td>
+              <td class="text-nowrap">{{ hearing.start_time|time:"h:i A" }}</td>
+              <td class="text-nowrap">{{ hearing.end_time|time:"h:i A" }}</td>
+              <td>{{ hearing.courtroom|default:"&mdash;" }}</td>
             </tr>
             {% endfor %}
           </tbody>

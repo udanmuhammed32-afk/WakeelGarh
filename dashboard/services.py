@@ -50,7 +50,7 @@ def upcoming_hearings_queryset(hearing_model):
     """Hearings scheduled for today or later, earliest first."""
     today = timezone.localdate()
     return hearing_model.objects.filter(hearing_date__gte=today).order_by(
-        "hearing_date", "hearing_time"
+        "hearing_date", "start_time"
     )
 
 

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}{% if hearing %}Edit Hearing{% else %}Schedule Hearing{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-7">
+    <h1 class="h3 mb-1 lex-heading">{% if hearing %}Edit Hearing{% else %}Schedule Hearing{% endif %}</h1>
+    <p class="text-muted mb-4">Fields marked <span class="text-danger">*</span> are required.</p>
+
+    {% if conflicts %}
+      <div class="alert alert-warning" role="alert" id="conflict-warning">
+        <h2 class="h6 fw-bold mb-2">Scheduling conflict — the hearing was not saved</h2>
+        <p class="mb-2">The selected advocate already has another hearing during this time:</p>
+        <ul class="mb-2">
+          {% for c in conflicts %}
+            <li>
+              Case <a href="{% url 'cases:detail' c.case_id %}" class="alert-link">{{ c.case.case_number }}</a>
+              ({{ c.case.title }}) on {{ c.hearing_date|date:"d M Y" }},
+              {{ c.start_time|time:"h:i A" }} – {{ c.end_time|time:"h:i A" }}{% if c.courtroom %}, {{ c.courtroom }}{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="mb-0 small">Choose another date or time below and save again. Hearings that only touch
+          (one ends exactly when the other starts) are allowed.</p>
+      </div>
+    {% elif form.non_field_errors %}
+      <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+    {% endif %}
+
+    <div class="card lex-card">
+      <div class="card-body p-4">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name == 'case' or field.name == 'remarks' %}col-12{% elif field.name == 'start_time' or field.name == 'end_time' %}col-md-3{% else %}col-md-6{% endif %}">
+                {% include "partials/form_field.html" %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <a href="{% url 'hearings:list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary">{% if hearing %}Save Changes{% else %}Schedule Hearing{% endif %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{{ case_advocates|json_script:"case-advocates" }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // When a case is chosen, preselect the advocate assigned to that case.
+  (function () {
+    var map = JSON.parse(document.getElementById("case-advocates").textContent);
+    var caseSelect = document.getElementById("id_case");
+    var advocateSelect = document.getElementById("id_advocate");
+    if (!caseSelect || !advocateSelect) return;
+    caseSelect.addEventListener("change", function () {
+      if (map[caseSelect.value]) advocateSelect.value = String(map[caseSelect.value]);
+    });
+  })();
+</script>
+{% endblock %}

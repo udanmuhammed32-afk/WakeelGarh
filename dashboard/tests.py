@@ -94,7 +94,7 @@ class UnmigratedModelTests(TestCase):
     def test_unmigrated_model_counts_as_zero_and_pending(self):
         class Hearing(models.Model):
             hearing_date = models.DateField()
-            hearing_time = models.TimeField()
+            start_time = models.TimeField()
 
             class Meta:
                 app_label = "dashboard"
@@ -146,8 +146,9 @@ def build_contract_models():
         case = models.ForeignKey(CaseFile, on_delete=models.CASCADE)
         advocate = models.ForeignKey(Advocate, on_delete=models.PROTECT)
         hearing_date = models.DateField()
-        hearing_time = models.TimeField()
-        court = models.CharField(max_length=150)
+        start_time = models.TimeField()
+        end_time = models.TimeField()
+        courtroom = models.CharField(max_length=150, blank=True)
 
         class Meta:
             app_label = "dashboard"
@@ -216,8 +217,9 @@ class DashboardIntegratedModelsTests(TransactionTestCase):
                 case=case,
                 advocate=advocate,
                 hearing_date=today + datetime.timedelta(days=days),
-                hearing_time=datetime.time(hour, 0),
-                court=court,
+                start_time=datetime.time(hour, 0),
+                end_time=datetime.time(hour, 45),
+                courtroom=court,
             )
 
         past = hearing(-1, 9, court="Old Court")

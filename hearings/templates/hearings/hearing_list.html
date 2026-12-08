@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Hearings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">Hearing Management</h1>
+    <p class="text-muted mb-0">Court hearings scheduled for the chamber's cases.</p>
+  </div>
+  <a href="{% url 'hearings:create' %}" class="btn lex-btn-primary">+ Schedule Hearing</a>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <form method="get" class="row g-2 align-items-center" role="search">
+      <div class="col-md-auto">
+        <div class="btn-group" role="group" aria-label="Show hearings">
+          {% for key, label in filters.items %}
+            <a href="?when={{ key }}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+               class="btn btn-sm {% if when == key %}lex-btn-primary{% else %}btn-outline-secondary{% endif %}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col">
+        <input type="hidden" name="when" value="{{ when }}">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by case number or case title" aria-label="Search">
+      </div>
+      <div class="col-auto">
+        <button type="submit" class="btn lex-btn-outline">Search</button>
+        {% if query %}<a href="?when={{ when }}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if hearings %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Case Number</th>
+              <th scope="col">Case Title</th>
+              <th scope="col">Advocate</th>
+              <th scope="col">Hearing Date</th>
+              <th scope="col">Start Time</th>
+              <th scope="col">End Time</th>
+              <th scope="col">Courtroom</th>
+              <th scope="col">Remarks</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in hearings %}
+            <tr{% if h.hearing_date < today %} class="text-muted"{% endif %}>
+              <td class="fw-semibold text-nowrap">{{ h.case.case_number }}</td>
+              <td>{{ h.case.title }}</td>
+              <td>{{ h.advocate.name }}</td>
+              <td class="text-nowrap">{{ h.hearing_date|date:"D, d M Y" }}{% if h.hearing_date == today %} <span class="badge text-bg-info">Today</span>{% endif %}</td>
+              <td class="text-nowrap">{{ h.start_time|time:"h:i A" }}</td>
+              <td class="text-nowrap">{{ h.end_time|time:"h:i A" }}</td>
+              <td>{{ h.courtroom|default:"—" }}</td>
+              <td class="small">{{ h.remarks|default:"—" }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'cases:detail' h.case_id %}" class="btn btn-sm lex-btn-outline">View Case</a>
+                <a href="{% url 'hearings:update' h.pk %}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                <a href="{% url 'hearings:delete' h.pk %}" class="btn btn-sm btn-outline-danger">Delete</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if is_paginated %}
+      <nav aria-label="Pagination" class="px-3 py-3 border-top">
+        <ul class="pagination pagination-sm justify-content-center mb-0">
+          {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="{% querystring page=page_obj.previous_page_number %}">Previous</a></li>{% endif %}
+          <li class="page-item active" aria-current="page"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+          {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="{% querystring page=page_obj.next_page_number %}">Next</a></li>{% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    {% elif query %}
+      <div class="lex-empty-state">
+        <strong>No hearings match “{{ query }}”.</strong>
+        <div class="text-muted small">Try another case number or title, or choose “All”.</div>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No {% if when == "upcoming" %}upcoming {% elif when == "past" %}past {% endif %}hearings.</strong>
+        <div class="text-muted small mb-3">Schedule a hearing for one of the chamber's open cases.</div>
+        <a href="{% url 'hearings:create' %}" class="btn btn-sm lex-btn-primary">Schedule Hearing</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

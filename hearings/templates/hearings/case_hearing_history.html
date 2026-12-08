@@ -1,0 +1,43 @@
+{# "Hearing History" card for Member 3's case detail page (rendered by the case_hearing_history tag). #}
+<div class="card lex-card mb-4" id="hearing-history">
+  <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
+    <h2 class="h5 mb-0">Hearing History</h2>
+    {% if not case.is_closed %}
+      <a href="{% url 'hearings:create' %}?case={{ case.pk }}" class="btn btn-sm lex-btn-primary">Schedule Hearing</a>
+    {% endif %}
+  </div>
+  <div class="card-body p-0">
+    {% if hearings %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Hearing Date</th>
+              <th scope="col">Start Time</th>
+              <th scope="col">End Time</th>
+              <th scope="col">Advocate</th>
+              <th scope="col">Courtroom</th>
+              <th scope="col">Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in hearings %}
+            <tr>
+              <td class="text-nowrap">{{ h.hearing_date|date:"d M Y" }}</td>
+              <td class="text-nowrap">{{ h.start_time|time:"h:i A" }}</td>
+              <td class="text-nowrap">{{ h.end_time|time:"h:i A" }}</td>
+              <td>{{ h.advocate.name }}</td>
+              <td>{{ h.courtroom|default:"—" }}</td>
+              <td class="small">{{ h.remarks|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No hearings recorded for this case yet.</strong>
+      </div>
+    {% endif %}
+  </div>
+</div>
