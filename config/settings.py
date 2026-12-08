@@ -80,6 +80,7 @@ LEXCHAMBER_APPS = [
     "tasks",  # tasks and reminders
     "documents",  # case documents (private uploads)
     "notes",  # internal case notes
+    "portal",  # advocate and client portals (role-based access)
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LEXCHAMBER_APPS

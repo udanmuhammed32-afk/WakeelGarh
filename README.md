@@ -28,11 +28,13 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Dashboard KPIs, charts, recent activity; global search; printable reports | ✅ Done | Upgrade |
 | Court Diary calendar, hearing outcome, case priority, case timeline | ✅ Done | Upgrade |
 | Case documents, internal notes, tasks/reminders, court directory, activity log | ✅ Done | Upgrade |
+| Multi-role login: Admin, Advocate portal, Client portal | ✅ Done | Upgrade |
 
 Details: [docs/ui-redesign.md](docs/ui-redesign.md),
 [docs/new-features.md](docs/new-features.md),
 [docs/database-updates.md](docs/database-updates.md),
-[docs/testing.md](docs/testing.md).
+[docs/testing.md](docs/testing.md),
+[docs/user-roles.md](docs/user-roles.md).
 
 ## Technology Stack
 

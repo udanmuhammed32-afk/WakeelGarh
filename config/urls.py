@@ -24,5 +24,6 @@ urlpatterns = [
     path("documents/", include("documents.urls")),
     path("notes/", include("notes.urls")),
     path("activity/", include("activity.urls")),
+    path("portal/", include("portal.urls")),  # advocate and client portals
     path("", include("dashboard.urls")),
 ]

@@ -1,0 +1,18 @@
+{# Sidebar for advocate and client logins (included by base.html). #}
+<nav class="lex-sidebar-nav" aria-label="Portal navigation">
+  <div class="lex-nav-group">{{ user_role_label|default:"Account" }} Portal</div>
+  <ul class="nav flex-column">
+    {% if user_role == "advocate" %}
+      <li class="nav-item"><a class="nav-link {% if nav_key == 'advocate_dashboard' %}active{% endif %}" href="{% url 'portal:advocate_dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>My Dashboard</span></a></li>
+      <li class="nav-item"><a class="nav-link {% if nav_key == 'advocate_cases' or nav_key == 'advocate_case' %}active{% endif %}" href="{% url 'portal:advocate_cases' %}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>My Cases</span></a></li>
+    {% elif user_role == "client" %}
+      <li class="nav-item"><a class="nav-link {% if nav_key == 'client_dashboard' or nav_key == 'client_case' %}active{% endif %}" href="{% url 'portal:client_dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>My Dashboard</span></a></li>
+    {% endif %}
+  </ul>
+  {% if user_role %}
+  <div class="lex-nav-group">Account</div>
+  <ul class="nav flex-column">
+    <li class="nav-item"><a class="nav-link {% if nav_key == 'password_change' %}active{% endif %}" href="{% url 'accounts:password_change' %}"><i class="bi bi-key" aria-hidden="true"></i><span>Change Password</span></a></li>
+  </ul>
+  {% endif %}
+</nav>

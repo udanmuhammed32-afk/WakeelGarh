@@ -1,0 +1,38 @@
+{# Staff card on the case page: updates shared with the client (rendered by client_updates_card). #}
+<div class="card lex-card mb-4" id="client-updates">
+  <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
+    <h2 class="h5 mb-0"><i class="bi bi-megaphone"></i> Updates for Client</h2>
+    <span class="lex-badge lex-badge-completed" title="Visible in the client's portal"><i class="bi bi-eye"></i> Client can see</span>
+  </div>
+  <div class="card-body">
+    <form method="post" action="{% url 'portal:update_create' case.pk %}" class="mb-3">
+      {% csrf_token %}
+      <label for="id_update_title" class="visually-hidden">Update title</label>
+      <input type="text" name="title" id="id_update_title" maxlength="150" required class="form-control mb-2" placeholder="Title, e.g. Next hearing confirmed">
+      <label for="id_update_message" class="visually-hidden">Message</label>
+      <textarea name="message" id="id_update_message" rows="2" maxlength="1000" required class="form-control mb-2"
+                placeholder="Message shared with the client (do not include internal or confidential details)"></textarea>
+      <div class="text-end">
+        <button type="submit" class="btn btn-sm lex-btn-primary"><i class="bi bi-send"></i> Share Update</button>
+      </div>
+    </form>
+    {% for update in updates %}
+      <div class="lex-note">
+        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+          <div class="small">
+            <strong>{{ update.title }}</strong>
+            <span class="text-muted">· {{ update.created_at|date:"d M Y, h:i A" }}{% if update.created_by %} · {{ update.created_by.get_username }}{% endif %}</span>
+          </div>
+          <form method="post" action="{% url 'portal:update_delete' update.pk %}" class="m-0"
+                data-confirm="Remove this update from the client's portal?" data-confirm-button="Remove">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link p-0 text-danger" title="Remove update"><i class="bi bi-trash"></i><span class="visually-hidden">Remove</span></button>
+          </form>
+        </div>
+        <div class="lex-note-body">{{ update.message }}</div>
+      </div>
+    {% empty %}
+      <p class="text-muted small mb-0">Nothing has been shared with the client yet.</p>
+    {% endfor %}
+  </div>
+</div>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load legal_sections_tags hearings_tags notes_tags activity_tags lex_ui %}
+{% load legal_sections_tags hearings_tags notes_tags activity_tags lex_ui portal_tags %}
 
 {% block title %}{{ case.case_number }}{% endblock %}
 
@@ -91,7 +91,7 @@
             <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
             <div class="min-w-0 flex-grow-1">
               <a class="lex-list-title" href="{% url 'documents:detail' doc.pk %}">{{ doc.title }}</a>
-              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}{% if doc.uploaded_by %} · {{ doc.uploaded_by.get_username }}{% endif %}</div>
+              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}{% if doc.uploaded_by %} · {{ doc.uploaded_by.get_username }}{% endif %}{% if doc.shared_with_client %} · <span class="text-success"><i class="bi bi-eye"></i> Shared with client</span>{% endif %}</div>
             </div>
             <a href="{% url 'documents:download' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
           </li>
@@ -164,6 +164,8 @@
         <div class="lex-empty-state lex-empty-compact"><strong>No open tasks.</strong></div>
       {% endif %}
     </div>
+
+    {% client_updates_card case %}
 
     {% case_notes case %}
   </div>

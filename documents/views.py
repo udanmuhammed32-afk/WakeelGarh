@@ -103,6 +103,22 @@ class DocumentDownloadView(StaffRequiredMixin, View):
         return FileResponse(handle, as_attachment=True, filename=document.filename)
 
 
+class DocumentShareToggleView(StaffRequiredMixin, View):
+    """POST only: share or stop sharing a document with the case's client."""
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        document = get_object_or_404(Document, pk=pk)
+        document.shared_with_client = not document.shared_with_client
+        document.save(update_fields=["shared_with_client"])
+        if document.shared_with_client:
+            messages.success(request, f"“{document.title}” is now visible to the client.")
+        else:
+            messages.success(request, f"“{document.title}” is no longer shared with the client.")
+        return redirect("documents:detail", pk=document.pk)
+
+
 class DocumentDeleteView(StaffRequiredMixin, DeleteView):
     """GET shows a confirmation page; POST deletes the record and its file."""
 

@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}My Dashboard{% endblock %}
+
+{% block content %}
+<section class="lex-welcome lex-page-header mb-4">
+  <div class="position-relative">
+    <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
+    <h1 class="h3 mb-1 lex-heading">Welcome, {{ client_record.name }}</h1>
+    <p class="text-muted mb-0">Client Dashboard &mdash; your cases with the chamber</p>
+  </div>
+  <div class="lex-quick-actions">
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-sm"><i class="bi bi-key"></i> Change Password</a>
+  </div>
+</section>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> My Cases</h2></div>
+      {% if cases %}
+      <div class="table-responsive">
+        <table class="table lex-table align-middle mb-0">
+          <thead><tr><th>Case No.</th><th>Title</th><th>Court</th><th>Advocate</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for case in cases %}
+            <tr>
+              <td><a href="{% url 'portal:client_case' case.pk %}" class="fw-semibold">{{ case.case_number }}</a></td>
+              <td>{{ case.title }}</td>
+              <td>{{ case.court_name }}</td>
+              <td>{{ case.advocate.name }}</td>
+              <td><span class="{{ case.status|status_badge }}">{{ case.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No cases are registered for you yet.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-event"></i> Upcoming Hearings</h2></div>
+      {% if upcoming_hearings %}
+        {% include "portal/_hearing_rows.html" with hearings=upcoming_hearings case_url="portal:client_case" %}
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No upcoming hearings.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-clock-history"></i> Past Hearing History</h2></div>
+      {% if past_hearings %}
+        {% include "portal/_hearing_rows.html" with hearings=past_hearings case_url="portal:client_case" %}
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No past hearings.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person"></i> My Profile</h2></div>
+      <div class="card-body">
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <span class="lex-avatar lex-avatar-lg">{{ client_record.name|initials }}</span>
+          <div class="fw-semibold">{{ client_record.name }}</div>
+        </div>
+        <div class="small"><i class="bi bi-telephone"></i> {{ client_record.phone }}</div>
+        {% if client_record.email %}<div class="small"><i class="bi bi-envelope"></i> {{ client_record.email }}</div>{% endif %}
+        <div class="small text-muted mt-1"><i class="bi bi-geo-alt"></i> {{ client_record.address }}</div>
+        <div class="small text-muted mt-2">To correct your details, please contact the chamber.</div>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-megaphone"></i> Updates from the Chamber</h2></div>
+      {% if updates %}
+        <ul class="lex-list">
+          {% for update in updates %}
+          <li>
+            <div class="min-w-0">
+              <div class="lex-list-title">{{ update.title }}</div>
+              <div class="small">{{ update.message|linebreaksbr }}</div>
+              <div class="lex-list-meta">{{ update.case.case_number }} · {{ update.created_at|date:"d M Y" }}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No updates yet.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Shared Documents</h2></div>
+      {% if documents %}
+        <ul class="lex-list">
+          {% for doc in documents %}
+          <li class="align-items-center">
+            <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ doc.title }}</div>
+              <div class="lex-list-meta">{{ doc.case.case_number }} · {{ doc.category }}</div>
+            </div>
+            <a href="{% url 'portal:client_document' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i><span class="visually-hidden">Download</span></a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No documents have been shared with you.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

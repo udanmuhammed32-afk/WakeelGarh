@@ -8,6 +8,8 @@ Breadcrumbs are built from the URL name, e.g. clients:update gives
 
 from django.urls import NoReverseMatch, reverse
 
+from accounts.permissions import ROLE_ADMIN, ROLE_LABELS, get_role_home_url, get_user_role
+
 # namespace -> (label, list URL name)
 SECTIONS = {
     "clients": ("Clients", "clients:list"),
@@ -20,6 +22,7 @@ SECTIONS = {
     "courts": ("Court Directory", "courts:list"),
     "notes": ("Cases", "cases:list"),
     "activity": ("Activity Log", "activity:list"),
+    "accounts": ("User Accounts", "accounts:users"),
 }
 
 # url name -> page label shown as the last breadcrumb
@@ -35,6 +38,10 @@ PAGE_LABELS = {
     "manage_case_sections": "Link Sections",
     "calendar": "Court Diary",
     "reports": "Reports",
+    "user_create": "Create Login",
+    "user_password": "Reset Password",
+    "password_change": "Change Password",
+    "password_change_done": "Password Changed",
 }
 
 # (namespace, url name) pairs that have their own sidebar entry
@@ -42,6 +49,8 @@ NAV_KEYS = {
     ("hearings", "calendar"): "calendar",
     ("dashboard", "search"): "search",
     ("dashboard", "reports"): "reports",
+    ("accounts", "password_change"): "password_change",
+    ("accounts", "password_change_done"): "password_change",
 }
 
 
@@ -57,17 +66,30 @@ def navigation(request):
     if match is None or not request.user.is_authenticated:
         return {}
 
+    role = get_user_role(request.user)
+    role_context = {
+        "user_role": role,
+        "user_role_label": ROLE_LABELS.get(role, ""),
+        "role_home_url": get_role_home_url(request.user),
+    }
     namespace, url_name = match.namespace, match.url_name
+    if role != ROLE_ADMIN:
+        # Portal users get their own sidebar and no staff breadcrumbs.
+        return {**role_context, "nav_key": url_name, "breadcrumbs": []}
+
     nav_key = NAV_KEYS.get((namespace, url_name), namespace)
+    section = namespace
+    if namespace == "accounts" and not url_name.startswith("user"):
+        section = ""  # e.g. Change Password is not part of User Accounts
 
     breadcrumbs = []
     if not (namespace == "dashboard" and url_name == "home"):
         breadcrumbs.append({"label": "Dashboard", "url": _url("dashboard:home")})
-        if namespace in SECTIONS and url_name != "calendar":
-            label, list_name = SECTIONS[namespace]
-            is_list = url_name == "list"
+        if section in SECTIONS and url_name != "calendar":
+            label, list_name = SECTIONS[section]
+            is_list = url_name in ("list", "users")
             breadcrumbs.append({"label": label, "url": "" if is_list else _url(list_name)})
         if url_name != "list" and url_name in PAGE_LABELS:
             breadcrumbs.append({"label": PAGE_LABELS[url_name], "url": ""})
 
-    return {"nav_key": nav_key, "breadcrumbs": breadcrumbs}
+    return {**role_context, "nav_key": nav_key, "breadcrumbs": breadcrumbs}

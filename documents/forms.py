@@ -16,7 +16,7 @@ class DocumentForm(BootstrapFormMixin, forms.ModelForm):
 
     class Meta:
         model = Document
-        fields = ["case", "title", "category", "file", "remarks"]
+        fields = ["case", "title", "category", "file", "remarks", "shared_with_client"]
         widgets = {
             "title": forms.TextInput(attrs={"placeholder": "e.g. Plaint filed on 10 Jan 2026"}),
             "remarks": forms.TextInput(attrs={"placeholder": "Optional short note"}),
@@ -28,6 +28,7 @@ class DocumentForm(BootstrapFormMixin, forms.ModelForm):
         self.fields["category"].choices = [("", "Select a category")] + list(
             Document.Category.choices
         )
+        self.fields["shared_with_client"].widget.attrs["class"] = "form-check-input"
         self.fields["file"].widget.attrs["accept"] = ",".join(
             f".{ext}" for ext in ALLOWED_EXTENSIONS
         )

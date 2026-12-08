@@ -23,7 +23,7 @@
 <div class="lex-shell">
   {# ---------------- Sidebar ---------------- #}
   <aside class="lex-sidebar" id="lexSidebar" aria-label="Main navigation">
-    <a class="lex-sidebar-brand" href="{% url 'dashboard:home' %}">
+    <a class="lex-sidebar-brand" href="{% if role_home_url %}{{ role_home_url }}{% else %}{% url 'dashboard:home' %}{% endif %}">
       <span class="lex-brand-mark" aria-hidden="true">&sect;</span>
       <span>
         <span class="lex-brand-name">LexChamber</span>
@@ -31,6 +31,7 @@
       </span>
     </a>
 
+    {% if user_role == "admin" %}
     {% with ns=nav_key %}
     {# "{% url ... as var %}" never raises: var is empty until that module's URLs exist. #}
     {% url 'clients:list' as clients_url %}
@@ -44,6 +45,7 @@
     {% url 'courts:list' as courts_url %}
     {% url 'dashboard:reports' as reports_url %}
     {% url 'activity:list' as activity_url %}
+    {% url 'accounts:users' as users_url %}
     <nav class="lex-sidebar-nav">
       <div class="lex-nav-group">Overview</div>
       <ul class="nav flex-column">
@@ -60,6 +62,7 @@
         {% include "partials/nav_item.html" with label="Clients" url=clients_url key="clients" icon="bi-people" %}
         {% include "partials/nav_item.html" with label="Advocates" url=advocates_url key="advocates" icon="bi-person-badge" %}
         {% include "partials/nav_item.html" with label="Court Directory" url=courts_url key="courts" icon="bi-bank" %}
+        {% include "partials/nav_item.html" with label="User Accounts" url=users_url key="accounts" icon="bi-person-lock" %}
       </ul>
 
       <div class="lex-nav-group">Case Work</div>
@@ -77,6 +80,9 @@
       </ul>
     </nav>
     {% endwith %}
+    {% else %}
+      {% include "portal/_sidebar.html" %}
+    {% endif %}
 
     <div class="lex-sidebar-footer">
       <i class="bi bi-shield-lock" aria-hidden="true"></i>
@@ -93,13 +99,16 @@
         <i class="bi bi-list" aria-hidden="true"></i>
       </button>
 
+      {% if user_role == "admin" %}
       <form class="lex-topbar-search" method="get" action="{% url 'dashboard:search' %}" role="search">
         <i class="bi bi-search" aria-hidden="true"></i>
         <input type="search" name="q" class="form-control" placeholder="Search clients, cases, sections, hearings…"
                aria-label="Search everything" value="{% if nav_key == 'search' %}{{ request.GET.q }}{% endif %}">
       </form>
+      {% endif %}
 
       <div class="d-flex align-items-center gap-2 ms-auto">
+        {% if user_role == "admin" %}
         <div class="dropdown">
           <button class="btn lex-btn-gold btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             <i class="bi bi-plus-lg" aria-hidden="true"></i><span class="d-none d-md-inline"> Quick Add</span>
@@ -113,6 +122,7 @@
             <li><a class="dropdown-item" href="{% url 'documents:create' %}"><i class="bi bi-file-earmark-arrow-up"></i> Upload Document</a></li>
           </ul>
         </div>
+        {% endif %}
 
         <div class="dropdown">
           <button class="btn lex-user-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -120,7 +130,8 @@
             <span class="d-none d-md-inline lex-user">Signed in as <strong>{{ user.get_username }}</strong></span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end lex-dropdown">
-            <li><span class="dropdown-item-text small text-muted">{% if user.is_superuser %}Administrator{% else %}Chamber staff{% endif %}</span></li>
+            <li><span class="dropdown-item-text small text-muted">{% if user_role == "admin" %}{% if user.is_superuser %}Administrator{% else %}Chamber staff (Admin){% endif %}{% else %}{{ user_role_label|default:"No access" }}{% endif %}</span></li>
+            {% if user_role %}<li><a class="dropdown-item" href="{% url 'accounts:password_change' %}"><i class="bi bi-key"></i> Change password</a></li>{% endif %}
             {% if user.is_superuser %}<li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Admin site</a></li>{% endif %}
             <li><hr class="dropdown-divider"></li>
             <li>

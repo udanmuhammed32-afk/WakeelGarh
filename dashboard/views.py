@@ -1,10 +1,11 @@
 from django.db.models import Count, Q
+from django.shortcuts import redirect
 from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
-from accounts.permissions import StaffRequiredMixin
+from accounts.permissions import ROLE_ADMIN, StaffRequiredMixin, get_role_home_url, get_user_role
 
 from . import services
 
@@ -15,6 +16,13 @@ SEARCH_LIMIT = 10  # results shown per category
 @method_decorator(never_cache, name="dispatch")
 class DashboardView(StaffRequiredMixin, TemplateView):
     template_name = "dashboard/index.html"
+
+    def dispatch(self, request, *args, **kwargs):
+        # Advocates and clients who open "/" are sent to their own dashboard.
+        role = get_user_role(request.user)
+        if role and role != ROLE_ADMIN:
+            return redirect(get_role_home_url(request.user))
+        return super().dispatch(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

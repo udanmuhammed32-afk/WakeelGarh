@@ -27,9 +27,21 @@
       <dt class="col-sm-4">Case</dt><dd class="col-sm-8"><a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }} — {{ document.case.title }}</a></dd>
       <dt class="col-sm-4">File</dt><dd class="col-sm-8">{{ document.filename }} <span class="text-muted">({{ document.extension }}, {{ document.size_display }})</span></dd>
       <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ document.remarks|default:"—" }}</dd>
+      <dt class="col-sm-4">Client access</dt>
+      <dd class="col-sm-8">
+        {% if document.shared_with_client %}
+          <span class="lex-badge lex-badge-completed"><i class="bi bi-eye"></i> Shared with client</span>
+        {% else %}
+          <span class="lex-badge lex-badge-normal"><i class="bi bi-eye-slash"></i> Internal only</span>
+        {% endif %}
+        <form method="post" action="{% url 'documents:share' document.pk %}" class="d-inline ms-2">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm lex-btn-outline">{% if document.shared_with_client %}Stop sharing{% else %}Share with client{% endif %}</button>
+        </form>
+      </dd>
       <dt class="col-sm-4">Uploaded</dt><dd class="col-sm-8 mb-0">{{ document.uploaded_at|date:"d M Y, h:i A" }}{% if document.uploaded_by %} by {{ document.uploaded_by.get_username }}{% endif %}</dd>
     </dl>
   </div>
-  <div class="card-footer small text-muted"><i class="bi bi-shield-lock"></i> This file is not publicly accessible; it can only be downloaded by signed-in chamber staff.</div>
+  <div class="card-footer small text-muted"><i class="bi bi-shield-lock"></i> This file is not publicly accessible; it can only be downloaded by signed-in chamber staff{% if document.shared_with_client %}, the assigned advocate and the case's client{% else %} and the assigned advocate{% endif %}.</div>
 </div>
 {% endblock %}

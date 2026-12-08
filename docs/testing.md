@@ -105,3 +105,21 @@ No HTTP 5xx errors appeared in the server log during either run.
 | Toast animation and confirmation modal appearance | Not Run |
 | Browser print preview of Reports | Not Run |
 | Advocate auto-select when choosing a case (JavaScript) | Not Run |
+
+## 5. Multi-role upgrade (Admin / Advocate / Client)
+
+Full suite after the upgrade: **Ran 321 tests — OK** (274 previous + 47 new).
+`check`, `makemigrations --check`, `ruff check` and `ruff format --check` all clean.
+
+| Test file | Tests | Covers |
+|---|---|---|
+| `accounts/test_roles.py` | 23 | role redirects after login, users without a role refused, deactivated and orphaned logins refused, `/` redirect for portal users, logout, password change, Admin creates advocate/client logins (hashed password, one login per record, weak/mismatched/duplicate rejected), activate/deactivate (POST only), Admin password reset, staff accounts not manageable, portal users blocked from account management |
+| `portal/tests.py` | 24 | unauthenticated users redirected from every portal and management page; Admin can open all management pages and is refused the portals; Advocate sees only assigned cases/tasks/documents/clients, other case or document IDs return 404, every admin page and action returns 403, Django admin site unavailable; Client sees only own cases/hearings/updates/shared documents, never internal notes, hearing remarks, case description or unshared documents, other IDs return 404, admin and advocate pages return 403; deactivated client loses access immediately |
+
+**Live check (21 checks): 21 Pass, 0 Fail.** Temporary `smoke_*` accounts
+(random password, deleted afterwards) against the running server with the
+real demo data: role redirects, advocate and client data scoping, 403 on
+11 admin URLs for the advocate and 7 for the client, 404 on other people's
+case IDs, Admin creates a client login → it works → deactivate → login
+refused → reactivate → password reset → user changes own password, logout,
+anonymous access blocked. No HTTP 5xx in the server log.

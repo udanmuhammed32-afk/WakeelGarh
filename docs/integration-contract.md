@@ -27,6 +27,8 @@ modules independently, and they will only fit together if everyone uses the
 | Upgrade  | `tasks`          | `Task`                     | Done            |
 | Upgrade  | `documents`      | `Document`                 | Done            |
 | Upgrade  | `notes`          | `CaseNote`                 | Done            |
+| Upgrade  | `accounts`       | `UserProfile` (Advocate/Client login link) | Done |
+| Upgrade  | `portal`         | `ClientUpdate`             | Done            |
 
 The "Upgrade" apps were added by the UI redesign and feature enhancement; see
 docs/new-features.md and docs/database-updates.md.
@@ -279,3 +281,13 @@ label, model name and fields in this document are used exactly.
 9. `uv run python manage.py test` — **all** tests (including Member 1's) pass.
 10. `uv run ruff check .` and `uv run ruff format --check .` pass.
 11. Open a pull request from your feature branch into `main`.
+
+## 10. Roles (added by the multi-role upgrade)
+
+Admin = staff (`is_staff`), unchanged. Advocate and Client logins are normal
+Django users that are **not** staff and have an `accounts.UserProfile` linking
+them to one `advocates.Advocate` or `clients.Client` (reverse name
+`user_profile`). Management views must keep `StaffRequiredMixin`; portal
+views use `AdvocateRequiredMixin` / `ClientRequiredMixin` and must filter every
+query by the user's own record. `Document.shared_with_client` (default False)
+controls what clients may download. Full details: docs/user-roles.md.

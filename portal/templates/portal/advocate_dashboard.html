@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Advocate Dashboard{% endblock %}
+
+{% block content %}
+<section class="lex-welcome lex-page-header mb-4">
+  <div class="position-relative">
+    <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
+    <h1 class="h3 mb-1 lex-heading">Welcome, {{ advocate.name }}</h1>
+    <p class="text-muted mb-0">Advocate Dashboard &mdash; your assigned cases only</p>
+  </div>
+  <div class="lex-quick-actions">
+    <a href="{% url 'portal:advocate_cases' %}" class="btn btn-sm"><i class="bi bi-briefcase"></i> All My Cases</a>
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-sm"><i class="bi bi-key"></i> Change Password</a>
+  </div>
+</section>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-navy h-100" data-metric="active_cases"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-briefcase"></i></div><div><div class="lex-stat-title">Active Cases</div><div class="lex-stat-value">{{ active_count }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-gold h-100" data-metric="upcoming_hearings"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-calendar-event"></i></div><div><div class="lex-stat-title">Upcoming Hearings</div><div class="lex-stat-value">{{ upcoming_hearings|length }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-slate h-100" data-metric="pending_tasks"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-check2-square"></i></div><div><div class="lex-stat-title">Pending Tasks</div><div class="lex-stat-value">{{ pending_tasks|length }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-danger h-100" data-metric="overdue_tasks"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-exclamation-octagon"></i></div><div><div class="lex-stat-title">Overdue Tasks</div><div class="lex-stat-value">{{ overdue_count }}</div></div></div></div></div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> Assigned Active Cases</h2>
+        <a href="{% url 'portal:advocate_cases' %}" class="lex-link-more">View all</a>
+      </div>
+      {% if active_cases %}
+      <div class="table-responsive">
+        <table class="table lex-table align-middle mb-0">
+          <thead><tr><th>Case No.</th><th>Title</th><th>Client</th><th>Court</th><th>Priority</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for case in active_cases %}
+            <tr>
+              <td><a href="{% url 'portal:advocate_case' case.pk %}" class="fw-semibold">{{ case.case_number }}</a></td>
+              <td>{{ case.title|truncatechars:40 }}</td>
+              <td>{{ case.client.name }}</td>
+              <td>{{ case.court_name }}</td>
+              <td><span class="{{ case.priority|status_badge }}">{{ case.priority }}</span></td>
+              <td><span class="{{ case.status|status_badge }}">{{ case.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No active cases are assigned to you.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-event"></i> Upcoming Hearings</h2></div>
+      {% if upcoming_hearings %}
+        {% include "portal/_hearing_rows.html" with hearings=upcoming_hearings case_url="portal:advocate_case" %}
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No upcoming hearings.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-archive"></i> Case History (Closed Cases)</h2></div>
+      {% if closed_cases %}
+        <ul class="lex-list">
+          {% for case in closed_cases %}
+          <li>
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'portal:advocate_case' case.pk %}">{{ case.case_number }}</a>
+              <div class="lex-list-meta">{{ case.title }} · {{ case.client.name }}</div>
+            </div>
+            <span class="{{ case.status|status_badge }}">{{ case.status }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No closed cases yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-check2-square"></i> Pending Tasks</h2></div>
+      {% if pending_tasks %}
+        <ul class="lex-list">
+          {% for task in pending_tasks %}
+          <li>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ task.title }}</div>
+              <div class="lex-list-meta">Due {{ task.due_date|date:"d M Y" }}{% if task.case %} · {{ task.case.case_number }}{% endif %}</div>
+            </div>
+            {% if task.is_overdue %}<span class="lex-badge lex-badge-overdue">Overdue</span>{% else %}<span class="{{ task.priority|status_badge }}">{{ task.priority }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No pending tasks.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-activity"></i> Recent Case Updates</h2></div>
+      {% if recent_updates %}
+        <ul class="lex-list">
+          {% for entry in recent_updates %}
+          <li>
+            <div class="lex-list-icon"><i class="bi {{ entry.icon }}"></i></div>
+            <div class="min-w-0">
+              <div class="lex-list-title">{{ entry.get_action_display }}</div>
+              <div class="lex-list-meta">{{ entry.description|default:entry.object_repr }}</div>
+              <div class="lex-list-meta">{{ entry.created_at|date:"d M Y, h:i A" }}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No recorded updates yet.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Related Documents</h2></div>
+      {% if documents %}
+        <ul class="lex-list">
+          {% for doc in documents %}
+          <li class="align-items-center">
+            <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ doc.title }}</div>
+              <div class="lex-list-meta">{{ doc.case.case_number }} · {{ doc.category }}</div>
+            </div>
+            <a href="{% url 'portal:advocate_document' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i><span class="visually-hidden">Download</span></a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No documents yet.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-people"></i> My Clients</h2></div>
+      {% if clients %}
+        <ul class="lex-list">
+          {% for c in clients %}
+          <li>
+            <span class="lex-avatar">{{ c.name|initials }}</span>
+            <div class="min-w-0">
+              <div class="lex-list-title">{{ c.name }}</div>
+              <div class="lex-list-meta"><i class="bi bi-telephone"></i> {{ c.phone }}{% if c.email %} · {{ c.email }}{% endif %}</div>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No clients yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

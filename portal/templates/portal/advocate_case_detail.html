@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load lex_ui activity_tags %}
+
+{% block title %}{{ case.case_number }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Advocate Portal · Case File</div>
+    <h1 class="h3 mb-1 lex-heading">{{ case.case_number }}</h1>
+    <p class="text-muted mb-0">{{ case.title }}</p>
+  </div>
+  <div class="d-flex gap-2 align-items-center">
+    <span class="{{ case.priority|status_badge }}">{{ case.priority }}</span>
+    <span class="{{ case.status|status_badge }}">{{ case.status }}</span>
+    <a href="{% url 'portal:advocate_cases' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> My Cases</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-info-circle"></i> Case Information</h2></div>
+      <div class="card-body">
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-4">Case Type</dt><dd class="col-sm-8">{{ case.case_type }}</dd>
+          <dt class="col-sm-4">Court</dt><dd class="col-sm-8">{{ case.court_name }}</dd>
+          <dt class="col-sm-4">Filing Date</dt><dd class="col-sm-8">{{ case.filing_date|date:"d M Y" }}</dd>
+          <dt class="col-sm-4">Description</dt><dd class="col-sm-8 mb-0">{{ case.description|default:"—"|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-hammer"></i> Hearings</h2></div>
+      {% if hearings %}
+        {% include "portal/_hearing_rows.html" with case_url="portal:advocate_case" %}
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No hearings scheduled.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Documents</h2></div>
+      {% if documents %}
+        <ul class="lex-list">
+          {% for doc in documents %}
+          <li class="align-items-center">
+            <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ doc.title }}</div>
+              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}</div>
+            </div>
+            <a href="{% url 'portal:advocate_document' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No documents uploaded.</strong></div>
+      {% endif %}
+    </div>
+
+    {% case_timeline case timeline %}
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person"></i> Client</h2></div>
+      <div class="card-body">
+        <div class="fw-semibold mb-1">{{ case.client.name }}</div>
+        <div class="small"><i class="bi bi-telephone"></i> {{ case.client.phone }}</div>
+        {% if case.client.email %}<div class="small"><i class="bi bi-envelope"></i> {{ case.client.email }}</div>{% endif %}
+        <div class="small text-muted mt-1"><i class="bi bi-geo-alt"></i> {{ case.client.address }}</div>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-check2-square"></i> Open Tasks</h2></div>
+      {% if tasks %}
+        <ul class="lex-list">
+          {% for task in tasks %}
+          <li>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ task.title }}</div>
+              <div class="lex-list-meta">Due {{ task.due_date|date:"d M Y" }}</div>
+            </div>
+            {% if task.is_overdue %}<span class="lex-badge lex-badge-overdue">Overdue</span>{% else %}<span class="{{ task.priority|status_badge }}">{{ task.priority }}</span>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No open tasks.</strong></div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-journal-bookmark"></i> Linked Legal Sections</h2></div>
+      {% if sections %}
+        <ul class="lex-list">
+          {% for section in sections %}
+          <li><div class="min-w-0"><div class="lex-list-title">{{ section.act.short_name }} s.{{ section.section_number }}</div><div class="lex-list-meta">{{ section.heading }}</div></div></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No sections linked.</strong></div>
+      {% endif %}
+      <div class="card-footer small text-muted">Reference information only &mdash; not legal advice.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{# Hearing table rows for the portals. Remarks are internal and are never shown. #}
+{% load lex_ui %}
+<div class="table-responsive">
+  <table class="table lex-table align-middle mb-0">
+    <thead><tr><th>Date</th><th>Time</th><th>Case</th><th>Courtroom</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for h in hearings %}
+      <tr>
+        <td>{{ h.hearing_date|date:"d M Y" }}{% if h.hearing_date == today %} <span class="lex-badge lex-badge-important">Today</span>{% endif %}</td>
+        <td>{{ h.start_time|time:"h:i A" }} – {{ h.end_time|time:"h:i A" }}</td>
+        <td><a href="{% url case_url h.case_id %}">{{ h.case.case_number }}</a></td>
+        <td>{{ h.courtroom|default:"—" }}</td>
+        <td><span class="{{ h.status|status_badge }}">{{ h.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}User Accounts{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Chamber</div>
+    <h1 class="h3 mb-1 lex-heading">User Accounts</h1>
+    <p class="text-muted mb-0">Logins for advocates and clients. Staff (Admin) accounts are managed in the Django admin site.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'accounts:user_create' 'advocate' %}" class="btn lex-btn-primary"><i class="bi bi-person-badge"></i> Create Advocate Login</a>
+    <a href="{% url 'accounts:user_create' 'client' %}" class="btn lex-btn-outline"><i class="bi bi-person-plus"></i> Create Client Login</a>
+  </div>
+</div>
+
+<p class="small text-muted"><i class="bi bi-info-circle"></i> {{ advocates_without_login }} advocate{{ advocates_without_login|pluralize }} and {{ clients_without_login }} client{{ clients_without_login|pluralize }} do not have a login yet.</p>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <form method="get" class="row g-2 align-items-center" role="search">
+      <div class="col-12 col-md-6">
+        <input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search by username or name" aria-label="Search accounts">
+      </div>
+      <div class="col-8 col-md-4">
+        <select name="role" class="form-select" aria-label="Filter by role">
+          <option value="">All roles</option>
+          {% for value, label in roles %}<option value="{{ value }}" {% if selected_role == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-4 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn lex-btn-outline flex-grow-1">Search</button>
+        {% if query or selected_role %}<a href="{% url 'accounts:users' %}" class="btn btn-outline-secondary">Clear</a>{% endif %}
+      </div>
+    </form>
+  </div>
+  <div class="card-body p-0">
+    {% if profiles %}
+    <div class="table-responsive">
+      <table class="table align-middle lex-table mb-0">
+        <thead><tr><th>Username</th><th>Role</th><th>Linked Record</th><th>Status</th><th>Last Login</th><th class="text-end">Actions</th></tr></thead>
+        <tbody>
+          {% for profile in profiles %}
+          <tr>
+            <td class="fw-semibold">{{ profile.user.get_username }}</td>
+            <td>{{ profile.get_role_display }}</td>
+            <td>
+              {% if profile.role == "advocate" and profile.advocate %}<a href="{% url 'advocates:detail' profile.advocate.pk %}">{{ profile.advocate.name }}</a>
+              {% elif profile.role == "client" and profile.client %}<a href="{% url 'clients:detail' profile.client.pk %}">{{ profile.client.name }}</a>
+              {% else %}<span class="text-danger">Record removed — login disabled</span>{% endif %}
+            </td>
+            <td>{% if profile.user.is_active %}<span class="lex-badge lex-badge-completed">Active</span>{% else %}<span class="lex-badge lex-badge-closed">Deactivated</span>{% endif %}</td>
+            <td>{{ profile.user.last_login|date:"d M Y, h:i A"|default:"Never" }}</td>
+            <td class="text-end">
+              <div class="d-inline-flex gap-1">
+                <a href="{% url 'accounts:user_password' profile.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-key"></i> Reset Password</a>
+                <form method="post" action="{% url 'accounts:user_toggle' profile.pk %}" class="m-0"
+                      data-confirm="{% if profile.user.is_active %}Deactivate{% else %}Activate{% endif %} the login “{{ profile.user.get_username }}”?" data-confirm-button="{% if profile.user.is_active %}Deactivate{% else %}Activate{% endif %}">
+                  {% csrf_token %}
+                  {% if profile.user.is_active %}
+                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-person-slash"></i> Deactivate</button>
+                  {% else %}
+                    <button type="submit" class="btn btn-sm btn-outline-success"><i class="bi bi-person-check"></i> Activate</button>
+                  {% endif %}
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="lex-empty-state"><strong>No advocate or client logins yet.</strong><div class="text-muted small">Create one with the buttons above.</div></div>
+    {% endif %}
+  </div>
+</div>
+{% include "partials/pagination_qs.html" %}
+{% endblock %}

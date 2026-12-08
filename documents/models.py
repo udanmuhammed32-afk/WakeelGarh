@@ -70,6 +70,11 @@ class Document(models.Model):
         help_text="PDF, Word, Excel, text or image files.",
     )
     remarks = models.CharField("Remarks", max_length=255, blank=True)
+    shared_with_client = models.BooleanField(
+        "Share with client",
+        default=False,
+        help_text="Tick only if the client may see and download this document in their portal.",
+    )
     uploaded_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
