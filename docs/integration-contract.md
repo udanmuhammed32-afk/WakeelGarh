@@ -19,7 +19,7 @@ modules independently, and they will only fit together if everyone uses the
 | Member 1 | `dashboard`      | — (no models)              | Done            |
 | Member 2 | `clients`        | `Client`                   | Done            |
 | Member 2 | `advocates`      | `Advocate`                 | Done            |
-| Member 3 | `cases`          | `CaseFile`                 | To be built     |
+| Member 3 | `cases`          | `CaseFile`                 | Done            |
 | Member 4 | `legal_sections` | `LegalAct`, `LegalSection` | To be built     |
 | Member 5 | `hearings`       | `Hearing`                  | To be built     |
 
@@ -47,14 +47,24 @@ Also has `phone`, `email`, `address`, `created_at`, `updated_at`
 Also has `phone`, `email`, `bar_registration_number` (unique when set),
 `specialization`, `address`, `created_at`, `updated_at`.
 
-### `cases.CaseFile` (Member 3)
+### `cases.CaseFile` (Member 3) — implemented
 | Field         | Type                                     | Notes                                |
 |---------------|------------------------------------------|--------------------------------------|
 | `case_number` | `CharField` (`unique=True`)              | **Shown on the dashboard.**          |
 | `title`       | `CharField`                              | **Shown on the dashboard.**          |
 | `client`      | `ForeignKey("clients.Client")`           | One client → many cases.             |
 | `advocate`    | `ForeignKey("advocates.Advocate")`       | One advocate → many cases.           |
-| `legal_sections` | `ManyToManyField("legal_sections.LegalSection", blank=True)` | Case ↔ sections. |
+
+Also has `case_type` (Criminal/Civil/Family), `court_name`, `filing_date`,
+`status` (Drafting/Filed/Hearing/Adjourned/Decided/Closed, default Filed),
+`description`, `created_at`, `updated_at`. Reverse names: `client.cases`,
+`advocate.cases`. See docs/member-3-case-management.md.
+
+> **Contract change (Member 3, agreed safest option):** the case ↔ section
+> many-to-many is defined on **`LegalSection`** (Member 4), not on `CaseFile`,
+> because `LegalSection` did not exist when `CaseFile` was built:
+> `cases = models.ManyToManyField("cases.CaseFile", related_name="legal_sections", blank=True)`.
+> `case.legal_sections.all()` still works.
 
 ### `legal_sections.LegalAct` (Member 4)
 | Field   | Type        | Notes                                  |
@@ -65,6 +75,7 @@ Also has `phone`, `email`, `bar_registration_number` (unique when set),
 | Field            | Type                                  | Notes                      |
 |------------------|---------------------------------------|----------------------------|
 | `act`            | `ForeignKey(LegalAct)`                | One act → many sections.   |
+| `cases`          | `ManyToManyField("cases.CaseFile", related_name="legal_sections", blank=True)` | Case ↔ sections (see note above). |
 | `section_number` | `CharField`                           | e.g. "302", "489-F".       |
 | `title`          | `CharField`                           | Short heading.             |
 
@@ -91,7 +102,7 @@ Client 1 ──── * CaseFile * ──── 1 Advocate
 - One `Advocate` → many `CaseFile` (`ForeignKey` on `CaseFile.advocate`).
 - One `CaseFile` → many `Hearing` (`ForeignKey` on `Hearing.case`).
 - One `Hearing` belongs to one `CaseFile` and one `Advocate`.
-- `CaseFile` ↔ `LegalSection` is many-to-many (`ManyToManyField` on `CaseFile`).
+- `CaseFile` ↔ `LegalSection` is many-to-many (`ManyToManyField` on `LegalSection.cases`, reverse name `case.legal_sections`).
 
 **Always refer to another member's model with a string**, e.g.
 `models.ForeignKey("clients.Client", on_delete=models.PROTECT)`. Never write
@@ -120,6 +131,9 @@ Already defined by Member 1:
 | `accounts:login`   | `/accounts/login/` |
 | `accounts:logout`  | `/accounts/logout/` (POST only) |
 | `dashboard:home`   | `/`                |
+
+Added by Members 2 and 3: `clients:list/create/detail/update/delete`,
+`advocates:list/create/detail`, `cases:list/create/detail/update/close`.
 
 URL prefixes (already written, commented out, in `config/urls.py`):
 

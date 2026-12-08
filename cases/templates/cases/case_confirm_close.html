@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Close Case{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-7 col-xl-5">
+    <div class="card lex-card">
+      <div class="card-body p-4">
+        {% if case.can_be_closed %}
+          <h1 class="h4 mb-3 lex-heading">Close Case</h1>
+          <p>Are you sure you want to close this case?</p>
+          <ul class="list-unstyled bg-light rounded p-3 mb-3">
+            <li><strong>{{ case.case_number }}</strong> — {{ case.title }}</li>
+            <li class="text-muted">Client: {{ case.client.name }} · Current status: {{ case.get_status_display }}</li>
+          </ul>
+          <p class="small text-muted">The status will change to <strong>Closed</strong>. The case record is kept and can still be viewed or edited later.</p>
+
+          <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-end gap-2">
+              <a href="{% url 'cases:detail' case.pk %}" class="btn btn-outline-secondary">Cancel</a>
+              <button type="submit" class="btn btn-danger">Yes, Close Case</button>
+            </div>
+          </form>
+        {% else %}
+          <h1 class="h4 mb-3 lex-heading">Case Already Closed</h1>
+          <p>Case <strong>{{ case.case_number }}</strong> is already closed.</p>
+          <a href="{% url 'cases:detail' case.pk %}" class="btn lex-btn-primary">Back to Case</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}{% if case %}Edit Case{% else %}Add New Case{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-9 col-xl-7">
+    <h1 class="h3 mb-1 lex-heading">{% if case %}Edit Case {{ case.case_number }}{% else %}Add New Case{% endif %}</h1>
+    <p class="text-muted mb-4">Fields marked <span class="text-danger">*</span> are required.</p>
+
+    {% if missing_clients or missing_advocates %}
+      <div class="alert alert-warning">
+        A case needs a client and an advocate.
+        {% if missing_clients %}<a href="{% url 'clients:create' %}" class="alert-link">Add a client</a>{% endif %}
+        {% if missing_clients and missing_advocates %} and {% endif %}
+        {% if missing_advocates %}<a href="{% url 'advocates:create' %}" class="alert-link">add an advocate</a>{% endif %}
+        first.
+      </div>
+    {% endif %}
+
+    <div class="card lex-card">
+      <div class="card-body p-4">
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name == 'description' or field.name == 'title' %}col-12{% else %}col-md-6{% endif %}">
+                {% include "partials/form_field.html" %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <a href="{% if case %}{% url 'cases:detail' case.pk %}{% else %}{% url 'cases:list' %}{% endif %}"
+               class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary">{% if case %}Save Changes{% else %}Save Case{% endif %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

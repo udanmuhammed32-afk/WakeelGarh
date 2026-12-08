@@ -21,7 +21,7 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Staff login / logout | ✅ Done | Member 1 |
 | Dashboard (summary cards + upcoming hearings) | ✅ Done | Member 1 |
 | Clients and Advocates | ✅ Done | Member 2 |
-| Case Management | In progress | Member 3 |
+| Case Management (with OOP case types) | ✅ Done | Member 3 |
 | Legal Acts and Sections | In progress | Member 4 |
 | Hearings | In progress | Member 5 |
 
@@ -104,9 +104,10 @@ http://127.0.0.1:8000/admin/ → **Users** → **Add user**, then tick
 ```bash
 uv run python manage.py seed_clients
 uv run python manage.py seed_advocates
+uv run python manage.py seed_cases
 ```
 
-These add a few **fictional** clients and advocates for demonstrations. Running
+These add a few **fictional** clients, advocates and cases for demonstrations. Running
 them again does not create duplicates.
 
 ### 8. Start the server

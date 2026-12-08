@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}{{ case.case_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">{{ case.title }}</h1>
+    <p class="text-muted mb-0">
+      Case {{ case.case_number }} ·
+      <span class="badge {{ case.status_badge_class }}">{{ case.get_status_display }}</span>
+    </p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'cases:list' %}" class="btn btn-outline-secondary">Back to Cases</a>
+    <a href="{% url 'cases:update' case.pk %}" class="btn lex-btn-primary">Edit Case</a>
+    {% if case.can_be_closed %}
+      <a href="{% url 'cases:close' case.pk %}" class="btn btn-outline-danger">Close Case</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Case Information</h2></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Case Number</dt>
+          <dd class="col-sm-8">{{ case.case_number }}</dd>
+
+          <dt class="col-sm-4">Case Title</dt>
+          <dd class="col-sm-8">{{ case.title }}</dd>
+
+          <dt class="col-sm-4">Case Type</dt>
+          <dd class="col-sm-8">{{ case.get_case_type_display }}</dd>
+
+          <dt class="col-sm-4">Court Name</dt>
+          <dd class="col-sm-8">{{ case.court_name }}</dd>
+
+          <dt class="col-sm-4">Filing Date</dt>
+          <dd class="col-sm-8">{{ case.filing_date|date:"d M Y" }}</dd>
+
+          <dt class="col-sm-4">Current Status</dt>
+          <dd class="col-sm-8"><span class="badge {{ case.status_badge_class }}">{{ case.get_status_display }}</span></dd>
+
+          <dt class="col-sm-4">Description</dt>
+          <dd class="col-sm-8">{{ case.description|default:"—"|linebreaksbr }}</dd>
+
+          <dt class="col-sm-4">Created</dt>
+          <dd class="col-sm-8">{{ case.created_at|date:"d M Y, h:i A" }}</dd>
+
+          <dt class="col-sm-4">Last Updated</dt>
+          <dd class="col-sm-8 mb-0">{{ case.updated_at|date:"d M Y, h:i A" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Case Summary &amp; Document Checklist</h2></div>
+      <div class="card-body">
+        <p class="mb-3">{{ case_summary }}</p>
+        <ul class="mb-2">
+          {% for item in case_requirements %}<li>{{ item }}</li>{% endfor %}
+        </ul>
+        <p class="small text-muted mb-0">General reference checklist for chamber staff — not legal advice.</p>
+      </div>
+    </div>
+
+    {# Member 4: linked legal acts and sections card goes here. #}
+    {# Member 5: hearing history card goes here. #}
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Client</h2></div>
+      <div class="card-body">
+        <div class="fw-semibold">{{ case.client.name }}</div>
+        <div class="text-muted small">{{ case.client.phone }}</div>
+        {% if case.client.email %}<div class="text-muted small">{{ case.client.email }}</div>{% endif %}
+        <a href="{% url 'clients:detail' case.client.pk %}" class="btn btn-sm lex-btn-outline mt-3">View Client</a>
+      </div>
+    </div>
+
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0">Assigned Advocate</h2></div>
+      <div class="card-body">
+        <div class="fw-semibold">{{ case.advocate.name }}</div>
+        <div class="text-muted small">{{ case.advocate.phone }}</div>
+        {% if case.advocate.specialization %}<div class="text-muted small">{{ case.advocate.specialization }}</div>{% endif %}
+        <a href="{% url 'advocates:detail' case.advocate.pk %}" class="btn btn-sm lex-btn-outline mt-3">View Advocate</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
