@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load legal_sections_tags %}
 
 {% block title %}{{ case.case_number }}{% endblock %}
 
@@ -67,7 +68,7 @@
       </div>
     </div>
 
-    {# Member 4: linked legal acts and sections card goes here. #}
+    {% case_legal_sections case %}{# Member 4: linked legal sections #}
     {# Member 5: hearing history card goes here. #}
   </div>
 

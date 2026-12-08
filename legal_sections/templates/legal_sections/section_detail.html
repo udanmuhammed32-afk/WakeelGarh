@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.act.short_name }} s.{{ section.section_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <span class="badge text-bg-light border mb-2">Legal Reference</span>
+    <h1 class="h3 mb-1 lex-heading">Section {{ section.section_number }} — {{ section.heading }}</h1>
+    <p class="text-muted mb-0">{{ section.act.name }}</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'legal_sections:act_detail' section.act.pk %}" class="btn btn-outline-secondary">Back to {{ section.act.short_name }}</a>
+    <a href="{% url 'legal_sections:search' %}" class="btn btn-outline-secondary">Search</a>
+  </div>
+</div>
+
+<div class="card lex-card mb-4">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-4 col-lg-3">Legal Act</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.act.name }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Short Name</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.act.short_name }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Year</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.act.year }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Section Number</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.section_number }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Heading</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.heading }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Summary</dt>
+      <dd class="col-sm-8 col-lg-9">{{ section.summary|linebreaksbr }}</dd>
+
+      <dt class="col-sm-4 col-lg-3">Keywords</dt>
+      <dd class="col-sm-8 col-lg-9">
+        {% for word in section.keyword_list %}<span class="badge text-bg-light border me-1">{{ word }}</span>{% empty %}—{% endfor %}
+      </dd>
+
+      <dt class="col-sm-4 col-lg-3">Official Source</dt>
+      <dd class="col-sm-8 col-lg-9">
+        {% if section.source_url %}<a href="{{ section.source_url }}" target="_blank" rel="noopener">Pakistan Code (official text)</a>{% else %}—{% endif %}
+      </dd>
+
+      <dt class="col-sm-4 col-lg-3">Reference Status</dt>
+      <dd class="col-sm-8 col-lg-9 mb-0">
+        {% if section.is_verified %}<span class="badge text-bg-success">Verified</span>{% else %}<span class="badge text-bg-warning">Unverified</span>{% endif %}
+        {% if not section.is_active %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}
+        <div class="small text-muted mt-1">{{ section.reference_status }}</div>
+      </dd>
+    </dl>
+  </div>
+</div>
+
+<p class="small text-muted">
+  This page is a legal reference. The summary is a simplified explanation of the official text and
+  may omit provisos, explanations and later amendments. Always read the official text. It is not legal advice.
+</p>
+{% endblock %}

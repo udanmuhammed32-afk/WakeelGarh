@@ -20,7 +20,7 @@ modules independently, and they will only fit together if everyone uses the
 | Member 2 | `clients`        | `Client`                   | Done            |
 | Member 2 | `advocates`      | `Advocate`                 | Done            |
 | Member 3 | `cases`          | `CaseFile`                 | Done            |
-| Member 4 | `legal_sections` | `LegalAct`, `LegalSection` | To be built     |
+| Member 4 | `legal_sections` | `LegalAct`, `LegalSection`, `CaseLegalSection` | Done |
 | Member 5 | `hearings`       | `Hearing`                  | To be built     |
 
 All apps are already created and listed in `INSTALLED_APPS`. You do **not**
@@ -66,18 +66,25 @@ Also has `case_type` (Criminal/Civil/Family), `court_name`, `filing_date`,
 > `cases = models.ManyToManyField("cases.CaseFile", related_name="legal_sections", blank=True)`.
 > `case.legal_sections.all()` still works.
 
-### `legal_sections.LegalAct` (Member 4)
-| Field   | Type        | Notes                                  |
-|---------|-------------|----------------------------------------|
-| `title` | `CharField` | e.g. "Pakistan Penal Code, 1860".      |
+### `legal_sections.LegalAct` (Member 4) — implemented
+| Field        | Type        | Notes                                  |
+|--------------|-------------|----------------------------------------|
+| `name`       | `CharField` | e.g. "Pakistan Penal Code, 1860" (contract originally said `title`). |
+| `short_name` | `CharField` | e.g. PPC, CrPC — unique.               |
+| `year`       | `PositiveSmallIntegerField` |                        |
 
-### `legal_sections.LegalSection` (Member 4)
+### `legal_sections.LegalSection` (Member 4) — implemented
 | Field            | Type                                  | Notes                      |
 |------------------|---------------------------------------|----------------------------|
-| `act`            | `ForeignKey(LegalAct)`                | One act → many sections.   |
-| `cases`          | `ManyToManyField("cases.CaseFile", related_name="legal_sections", blank=True)` | Case ↔ sections (see note above). |
-| `section_number` | `CharField`                           | e.g. "302", "489-F".       |
-| `title`          | `CharField`                           | Short heading.             |
+| `act`            | `ForeignKey(LegalAct, PROTECT)`       | One act → many sections (`act.sections`). |
+| `cases`          | `ManyToManyField("cases.CaseFile", through="CaseLegalSection", related_name="legal_sections", blank=True)` | Case ↔ sections. |
+| `section_number` | `CharField`                           | e.g. "302", "489-F"; unique per act. |
+| `heading`        | `CharField`                           | Short heading (contract originally said `title`). |
+
+Also: `summary`, `keywords`, `is_active`, `source_url`, `is_verified`,
+`verified_on`. The through model `CaseLegalSection` (`case`, `legal_section`,
+`notes`, `created_at`; unique per case+section) is reachable as
+`case.section_links`. See docs/member-4-legal-sections.md.
 
 ### `hearings.Hearing` (Member 5)
 | Field          | Type                                | Notes                                     |
@@ -134,6 +141,9 @@ Already defined by Member 1:
 
 Added by Members 2 and 3: `clients:list/create/detail/update/delete`,
 `advocates:list/create/detail`, `cases:list/create/detail/update/close`.
+Added by Member 4: `legal_sections:list` (acts), `act_detail`, `section_detail`,
+`search`, `manage_case_sections` (`/legal-sections/cases/<case_id>/`),
+`remove_case_section` (POST).
 
 URL prefixes (already written, commented out, in `config/urls.py`):
 

@@ -1,0 +1,14 @@
+{# Search + act filter. Expects: search_form, action (URL) #}
+<form method="get" action="{{ action }}" class="row g-2 align-items-end" role="search">
+  <div class="col-md-6">
+    <label for="{{ search_form.q.id_for_label }}" class="form-label small fw-semibold mb-1">Search</label>
+    {{ search_form.q }}
+  </div>
+  <div class="col-md-4">
+    <label for="{{ search_form.act.id_for_label }}" class="form-label small fw-semibold mb-1">Filter by Act</label>
+    {{ search_form.act }}
+  </div>
+  <div class="col-md-2 d-grid">
+    <button type="submit" class="btn lex-btn-primary">Search</button>
+  </div>
+</form>

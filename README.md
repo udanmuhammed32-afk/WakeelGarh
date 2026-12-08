@@ -22,7 +22,7 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Dashboard (summary cards + upcoming hearings) | ✅ Done | Member 1 |
 | Clients and Advocates | ✅ Done | Member 2 |
 | Case Management (with OOP case types) | ✅ Done | Member 3 |
-| Legal Acts and Sections | In progress | Member 4 |
+| Legal Acts and Sections (verified reference data, case linking) | ✅ Done | Member 4 |
 | Hearings | In progress | Member 5 |
 
 ## Technology Stack
@@ -105,9 +105,11 @@ http://127.0.0.1:8000/admin/ → **Users** → **Add user**, then tick
 uv run python manage.py seed_clients
 uv run python manage.py seed_advocates
 uv run python manage.py seed_cases
+uv run python manage.py load_legal_sections
 ```
 
-These add a few **fictional** clients, advocates and cases for demonstrations. Running
+These add a few **fictional** clients, advocates and cases, plus
+**verified** Pakistani legal acts and sections (taken from the official Pakistan Code) for demonstrations. Running
 them again does not create duplicates.
 
 ### 8. Start the server

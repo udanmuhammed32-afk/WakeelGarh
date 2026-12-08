@@ -1,0 +1,53 @@
+{# "Linked Legal Sections" card for Member 3's case detail page (rendered by the case_legal_sections tag). #}
+<div class="card lex-card mb-4" id="linked-legal-sections">
+  <div class="card-header lex-card-header d-flex justify-content-between align-items-center gap-2">
+    <h2 class="h5 mb-0">Linked Legal Sections</h2>
+    <a href="{% url 'legal_sections:manage_case_sections' case.pk %}" class="btn btn-sm lex-btn-primary">Manage Legal Sections</a>
+  </div>
+  <div class="card-body p-0">
+    {% if links %}
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Act</th>
+              <th scope="col">Section</th>
+              <th scope="col">Heading &amp; Summary</th>
+              <th scope="col">Note</th>
+              <th scope="col" class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for link in links %}
+            {% with s=link.legal_section %}
+            <tr>
+              <td class="text-nowrap" title="{{ s.act.name }}">{{ s.act.short_name }}</td>
+              <td class="fw-semibold text-nowrap">s.{{ s.section_number }}</td>
+              <td>
+                <div class="fw-semibold">{{ s.heading }}</div>
+                <div class="small text-muted">{{ s.summary|truncatechars:160 }}</div>
+              </td>
+              <td class="small">{{ link.notes|default:"—" }}</td>
+              <td class="text-end text-nowrap">
+                <a href="{% url 'legal_sections:section_detail' s.pk %}" class="btn btn-sm lex-btn-outline">View Section</a>
+                <form method="post" action="{% url 'legal_sections:remove_case_section' case.pk link.pk %}" class="d-inline"
+                      data-confirm="Remove {{ s.act.short_name }} s.{{ s.section_number }} from this case? The section itself will not be deleted.">
+                  <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Remove Link</button>
+                </form>
+              </td>
+            </tr>
+            {% endwith %}
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No legal sections linked yet.</strong>
+        <div class="text-muted small">Use “Manage Legal Sections” to link the sections chosen by the advocate.</div>
+      </div>
+    {% endif %}
+  </div>
+  <div class="card-footer bg-white small text-muted">Sections are linked manually by staff for reference. LexChamber does not decide which sections apply.</div>
+</div>

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Legal Acts{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h1 class="h3 mb-1 lex-heading">Legal Acts &amp; Sections</h1>
+  <p class="text-muted mb-0">Pakistani legal acts and selected sections, for reference.</p>
+</div>
+
+{% include "legal_sections/_reference_notice.html" %}
+
+<div class="card lex-card mb-4">
+  <div class="card-body">
+    {% url 'legal_sections:search' as search_url %}
+    {% include "legal_sections/_search_form.html" with action=search_url %}
+  </div>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header"><h2 class="h5 mb-0">Legal Acts</h2></div>
+  <div class="card-body p-0">
+    {% if acts %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Act Name</th>
+              <th scope="col">Short Name</th>
+              <th scope="col">Year</th>
+              <th scope="col">Sections Available</th>
+              <th scope="col" class="text-end">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for act in acts %}
+            <tr>
+              <td class="fw-semibold">{{ act.name }}</td>
+              <td>{{ act.short_name }}</td>
+              <td>{{ act.year }}</td>
+              <td>{{ act.section_count }}</td>
+              <td class="text-end"><a href="{% url 'legal_sections:act_detail' act.pk %}" class="btn btn-sm lex-btn-outline">View Sections</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No legal acts loaded yet.</strong>
+        <div class="text-muted small">Run <code>uv run python manage.py load_legal_sections</code> to load the verified reference data.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

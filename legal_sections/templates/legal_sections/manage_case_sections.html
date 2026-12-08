@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Legal Sections — {{ case.case_number }}{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1 lex-heading">Manage Legal Sections</h1>
+    <p class="text-muted mb-0">Case {{ case.case_number }} — {{ case.title }} · Client: {{ case.client.name }}</p>
+  </div>
+  <a href="{{ case.get_absolute_url }}" class="btn btn-outline-secondary">Back to Case</a>
+</div>
+
+{% include "legal_sections/_reference_notice.html" %}
+
+<div class="card lex-card mb-4">
+  <div class="card-header lex-card-header"><h2 class="h5 mb-0">Currently Linked ({{ links|length }})</h2></div>
+  <div class="card-body p-0">
+    {% if links %}
+      <ul class="list-group list-group-flush">
+        {% for link in links %}
+        <li class="list-group-item d-flex justify-content-between align-items-center gap-2">
+          <div>
+            <span class="fw-semibold">{{ link.legal_section.act.short_name }} s.{{ link.legal_section.section_number }}</span>
+            — {{ link.legal_section.heading }}
+            {% if link.notes %}<div class="small text-muted">Note: {{ link.notes }}</div>{% endif %}
+          </div>
+          <form method="post" action="{% url 'legal_sections:remove_case_section' case.pk link.pk %}"
+                data-confirm="Remove this link? The section itself will not be deleted.">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">Remove Link</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="lex-empty-state py-4"><strong>No sections linked yet.</strong></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header"><h2 class="h5 mb-0">Find Sections to Link</h2></div>
+  <div class="card-body border-bottom">
+    {% include "legal_sections/_search_form.html" with action=request.path %}
+  </div>
+
+  {% if candidates %}
+    <form method="post" action="{{ request.get_full_path }}">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 3rem;">Select</th>
+              <th scope="col">Section</th>
+              <th scope="col">Heading</th>
+              <th scope="col">Act</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in candidates %}
+            <tr>
+              <td><input class="form-check-input" type="checkbox" name="sections" value="{{ s.pk }}" id="sec-{{ s.pk }}"></td>
+              <td class="fw-semibold text-nowrap"><label for="sec-{{ s.pk }}">{{ s.act.short_name }} s.{{ s.section_number }}</label></td>
+              <td>{{ s.heading }}</td>
+              <td class="small">{{ s.act.name }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if more_results %}<p class="small text-muted px-3 pt-3 mb-0">Showing the first results only — refine your search to see others.</p>{% endif %}
+      <div class="p-3 row g-2 align-items-end">
+        <div class="col-md-9">
+          <label for="{{ link_form.notes.id_for_label }}" class="form-label small fw-semibold mb-1">{{ link_form.notes.label }}</label>
+          {{ link_form.notes }}
+        </div>
+        <div class="col-md-3 d-grid">
+          <button type="submit" class="btn lex-btn-primary">Link Selected Sections</button>
+        </div>
+      </div>
+    </form>
+  {% else %}
+    <div class="lex-empty-state">
+      <strong>No unlinked sections match your search.</strong>
+      <div class="text-muted small">Try another search, or load reference data with <code>load_legal_sections</code>.</div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

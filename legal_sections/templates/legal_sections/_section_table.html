@@ -1,0 +1,25 @@
+{# Table of sections. Expects: sections #}
+<div class="table-responsive">
+  <table class="table table-hover align-middle mb-0 lex-table">
+    <thead>
+      <tr>
+        <th scope="col">Section Number</th>
+        <th scope="col">Heading</th>
+        <th scope="col">Summary</th>
+        <th scope="col">Act Name</th>
+        <th scope="col" class="text-end">View Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in sections %}
+      <tr>
+        <td class="fw-semibold text-nowrap">{{ s.act.short_name }} s.{{ s.section_number }}</td>
+        <td>{{ s.heading }}</td>
+        <td class="small">{{ s.summary|truncatechars:140 }}</td>
+        <td>{{ s.act.name }}</td>
+        <td class="text-end"><a href="{% url 'legal_sections:section_detail' s.pk %}" class="btn btn-sm lex-btn-outline">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
