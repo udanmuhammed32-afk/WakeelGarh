@@ -1,0 +1,198 @@
+/* LexChamber - shared styles. Module-specific styles should stay small and reuse these classes. */
+
+:root {
+  --lex-navy: #14274e;
+  --lex-navy-dark: #0d1b38;
+  --lex-blue: #2f5d9f;
+  --lex-blue-soft: #e8eef8;
+  --lex-bg: #f5f7fb;
+  --lex-border: #dfe4ee;
+  --lex-text: #1f2937;
+  --lex-muted: #6b7280;
+  --lex-radius: 0.6rem;
+}
+
+body {
+  background-color: var(--lex-bg);
+  color: var(--lex-text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Navbar */
+.lex-navbar {
+  background-color: var(--lex-navy);
+  border-bottom: 3px solid var(--lex-blue);
+}
+.lex-brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.lex-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+  background-color: #fff;
+  color: var(--lex-navy);
+  font-size: 1rem;
+}
+.lex-navbar .nav-link {
+  color: rgba(255, 255, 255, 0.82);
+}
+.lex-navbar .nav-link:hover,
+.lex-navbar .nav-link.active {
+  color: #fff;
+}
+.lex-navbar .nav-link.active {
+  font-weight: 600;
+  border-bottom: 2px solid #fff;
+}
+.lex-nav-pending {
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+.lex-pending-tag {
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0.05rem 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 0.25rem;
+}
+.lex-user {
+  color: rgba(255, 255, 255, 0.85) !important;
+  font-size: 0.9rem;
+}
+
+/* Headings and buttons */
+.lex-heading {
+  color: var(--lex-navy);
+  font-weight: 700;
+}
+.lex-btn-primary {
+  background-color: var(--lex-navy);
+  border-color: var(--lex-navy);
+  color: #fff;
+}
+.lex-btn-primary:hover,
+.lex-btn-primary:focus {
+  background-color: var(--lex-navy-dark);
+  border-color: var(--lex-navy-dark);
+  color: #fff;
+}
+.lex-btn-outline {
+  border-color: var(--lex-navy);
+  color: var(--lex-navy);
+}
+.lex-btn-outline:hover {
+  background-color: var(--lex-navy);
+  color: #fff;
+}
+
+/* Cards */
+.lex-card {
+  background-color: #fff;
+  border: 1px solid var(--lex-border);
+  border-radius: var(--lex-radius);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+}
+.lex-card-header {
+  background-color: #fff;
+  border-bottom: 1px solid var(--lex-border);
+  padding: 0.9rem 1.25rem;
+}
+.lex-card-header h2 {
+  color: var(--lex-navy);
+  font-weight: 600;
+}
+
+/* Dashboard summary cards */
+.lex-stat-card {
+  border-left: 4px solid var(--lex-blue);
+}
+.lex-stat-icon {
+  flex-shrink: 0;
+  width: 3rem;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.6rem;
+  background-color: var(--lex-blue-soft);
+}
+.lex-stat-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: var(--lex-navy);
+}
+.lex-stat-title {
+  color: var(--lex-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.lex-stat-value {
+  color: var(--lex-navy);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lex-badge-pending {
+  background-color: #fff4e5;
+  color: #9a5b00;
+  font-weight: 500;
+}
+
+/* Tables */
+.lex-table thead th {
+  background-color: var(--lex-blue-soft);
+  color: var(--lex-navy);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lex-table td,
+.lex-table th {
+  padding: 0.75rem 1.25rem;
+}
+
+/* Empty / pending states */
+.lex-empty-state {
+  padding: 2.5rem 1.25rem;
+  text-align: center;
+  color: var(--lex-text);
+}
+
+/* Login page */
+.lex-login-card {
+  border-top: 4px solid var(--lex-navy);
+}
+.lex-login-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--lex-navy);
+  color: #fff;
+  font-size: 1.6rem;
+}
+.form-control:focus {
+  border-color: var(--lex-blue);
+  box-shadow: 0 0 0 0.2rem rgba(47, 93, 159, 0.2);
+}
+
+/* Footer */
+.lex-footer {
+  background-color: #fff;
+  border-top: 1px solid var(--lex-border);
+  color: var(--lex-muted);
+  font-size: 0.875rem;
+}

@@ -1,1 +1,173 @@
-# lexChamber
+# LexChamber
+
+**LexChamber** is a web-based Law Chamber Management System for a Pakistani law
+chamber, built with Django as a university semester project.
+
+It helps chamber staff manage clients, advocates, legal cases, Pakistani legal
+Acts and Sections, the sections linked to each case, and court hearing
+schedules. LexChamber provides legal *reference information* only — it does not
+give legal advice or decide which section applies to a case.
+
+More detail: [docs/project-overview.md](docs/project-overview.md) ·
+[docs/architecture.md](docs/architecture.md) ·
+[docs/integration-contract.md](docs/integration-contract.md)
+
+---
+
+## Features
+
+| Module         | Status       | Member   |
+|----------------|--------------|----------|
+| Staff login / logout | ✅ Done | Member 1 |
+| Dashboard (summary cards + upcoming hearings) | ✅ Done | Member 1 |
+| Clients and Advocates | In progress | Member 2 |
+| Case Management | In progress | Member 3 |
+| Legal Acts and Sections | In progress | Member 4 |
+| Hearings | In progress | Member 5 |
+
+## Technology Stack
+
+- Python 3.12, Django 5.2 LTS, SQLite
+- HTML5, CSS3, Bootstrap 5 (CDN), vanilla JavaScript
+- uv (environment and packages), Ruff (lint and format), Git + GitHub
+
+---
+
+## Setup (first time)
+
+### 1. Install the tools
+
+- **Git**: https://git-scm.com/downloads
+- **uv**: on Windows, open PowerShell and run
+
+  ```powershell
+  powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+  ```
+
+  On macOS/Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+  Close and reopen your terminal afterwards.
+
+You do **not** need to install Python yourself — uv downloads Python 3.12 automatically.
+
+### 2. Get the code
+
+```bash
+git clone https://github.com/udanmuhammed32-afk/WakeelGarh.git
+cd WakeelGarh
+```
+
+### 3. Install dependencies
+
+```bash
+uv sync
+```
+
+This creates a `.venv` folder with Python 3.12, Django 5.2, python-dotenv and
+Ruff, exactly as pinned in `uv.lock`. Always run project commands with
+`uv run ...` — no manual "activate" step is needed.
+
+### 4. Create your `.env` file
+
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
+# macOS / Linux / Git Bash
+cp .env.example .env
+```
+
+The default values are fine for local development. Never commit `.env`.
+
+### 5. Create the database
+
+```bash
+uv run python manage.py migrate
+```
+
+This creates `db.sqlite3` (a local file, not committed to Git).
+
+### 6. Create the admin / staff account
+
+```bash
+uv run python manage.py createsuperuser
+```
+
+Enter a username, an optional email and a strong password. A superuser is
+automatically a **staff** user, so it can log in to LexChamber.
+No default username or password exists — each person creates their own.
+
+To create additional staff accounts later: log in at
+http://127.0.0.1:8000/admin/ → **Users** → **Add user**, then tick
+**Staff status** and save. Users without *Staff status* cannot log in.
+
+### 7. Start the server
+
+```bash
+uv run python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ — you will be taken to the login page. After
+logging in you will see the dashboard. Press `Ctrl + C` to stop the server.
+
+---
+
+## Everyday commands
+
+| Task                        | Command |
+|-----------------------------|---------|
+| Run the server              | `uv run python manage.py runserver` |
+| Apply migrations            | `uv run python manage.py migrate` |
+| Create migrations (your app)| `uv run python manage.py makemigrations <app>` |
+| Run all tests               | `uv run python manage.py test` |
+| Run one app's tests         | `uv run python manage.py test accounts` |
+| System check                | `uv run python manage.py check` |
+| Lint                        | `uv run ruff check .` |
+| Format                      | `uv run ruff format .` |
+
+## Testing authentication manually
+
+1. Open http://127.0.0.1:8000/ while logged out → you are sent to the login page.
+2. Enter a wrong password → "Invalid username or password" is shown.
+3. Log in with your staff account → you land on the dashboard.
+4. Visit http://127.0.0.1:8000/accounts/login/ while logged in → you are sent back to the dashboard.
+5. Click **Logout** → you return to the login page; the dashboard is no longer accessible.
+
+---
+
+## Git branches
+
+| Branch | Owner |
+|--------|-------|
+| `main` | Integrated, working code only (changes arrive by pull request) |
+| `feature/member-1-auth-dashboard` | Member 1 — Team lead, authentication, dashboard, shared UI |
+| `feature/member-2-clients-advocates` | Member 2 — Clients and Advocates |
+| `feature/member-3-case-management` | Member 3 — Case Management |
+| `feature/member-4-legal-sections` | Member 4 — Legal Acts and Sections |
+| `feature/member-5-hearings` | Member 5 — Hearings |
+
+Workflow:
+
+```bash
+git checkout main
+git pull
+git checkout -b feature/member-2-clients-advocates   # first time only
+# ... work, then:
+git add <files>
+git commit -m "Add Client model and list page"
+git push -u origin feature/member-2-clients-advocates
+```
+
+Then open a pull request into `main` on GitHub. Never commit directly to `main`
+and never force-push.
+
+## Team responsibilities
+
+| Member   | Responsibility |
+|----------|----------------|
+| Member 1 | Team lead, authentication, dashboard, shared layout/UI, integration, project documentation |
+| Member 2 | `clients.Client`, `advocates.Advocate` |
+| Member 3 | `cases.CaseFile` |
+| Member 4 | `legal_sections.LegalAct`, `legal_sections.LegalSection` |
+| Member 5 | `hearings.Hearing` |
+
+Before starting, every member must read
+[docs/integration-contract.md](docs/integration-contract.md).

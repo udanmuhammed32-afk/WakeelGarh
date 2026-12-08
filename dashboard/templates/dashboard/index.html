@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="lex-page-header mb-4">
+  <h1 class="h3 mb-1 lex-heading">Welcome to LexChamber</h1>
+  <p class="text-muted mb-0">Law Chamber Management Overview</p>
+</div>
+
+<div class="row g-3 g-lg-4 mb-4">
+  {% for card in summary_cards %}
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="card lex-card lex-stat-card h-100" data-module="{{ card.key }}">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="lex-stat-icon" aria-hidden="true">
+          {% if card.key == "clients" %}
+            <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z"/></svg>
+          {% elif card.key == "advocates" %}
+            <svg viewBox="0 0 24 24"><path d="M12 2 3 6v2h18V6l-9-4ZM5 10v7h2v-7H5Zm6 0v7h2v-7h-2Zm6 0v7h2v-7h-2ZM3 19v2h18v-2H3Z"/></svg>
+          {% elif card.key == "cases" %}
+            <svg viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2Z"/></svg>
+          {% else %}
+            <svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm-2 8h14v10H5V10Z"/></svg>
+          {% endif %}
+        </div>
+        <div>
+          <div class="lex-stat-title">{{ card.title }}</div>
+          <div class="lex-stat-value">{{ card.count }}</div>
+          {% if not card.integrated %}
+            <span class="badge lex-badge-pending">Pending integration</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <h2 class="h5 mb-0">Upcoming Hearings</h2>
+  </div>
+  <div class="card-body p-0">
+    {% if not hearings_integrated %}
+      <div class="lex-empty-state">
+        <strong>Hearings module pending integration.</strong>
+        <div class="text-muted small">Upcoming hearings will appear here once the Hearings module (Member 5) is integrated.</div>
+      </div>
+    {% elif upcoming_hearings %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 lex-table">
+          <thead>
+            <tr>
+              <th scope="col">Case Number</th>
+              <th scope="col">Case Title</th>
+              <th scope="col">Advocate</th>
+              <th scope="col">Hearing Date</th>
+              <th scope="col">Hearing Time</th>
+              <th scope="col">Court</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for hearing in upcoming_hearings %}
+            <tr>
+              <td class="fw-semibold">{{ hearing.case.case_number }}</td>
+              <td>{{ hearing.case.title }}</td>
+              <td>{{ hearing.advocate.name }}</td>
+              <td>{{ hearing.hearing_date|date:"d M Y" }}</td>
+              <td>{{ hearing.hearing_time|time:"h:i A"|default:"&mdash;" }}</td>
+              <td>{{ hearing.court }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="lex-empty-state">
+        <strong>No upcoming hearings.</strong>
+        <div class="text-muted small">There are no hearings scheduled for today or later.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
