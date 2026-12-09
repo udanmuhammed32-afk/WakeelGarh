@@ -11,7 +11,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         cases = CaseFile.objects.select_related("client", "advocate")
         if not cases:
-            self.stdout.write("No cases found. Run `seed_cases` first.")
+            self.stdout.write("No cases found. Add a case first.")
             return
         for case in cases:
             case_object = case.as_case_object()  # CriminalCase, CivilCase or BaseCase

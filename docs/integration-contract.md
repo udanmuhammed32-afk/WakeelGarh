@@ -1,4 +1,4 @@
-# LexChamber — Integration Contract
+# WakeelGarh — Integration Contract
 
 This document is the agreement between all five team members. Five people build
 modules independently, and they will only fit together if everyone uses the
@@ -291,3 +291,19 @@ them to one `advocates.Advocate` or `clients.Client` (reverse name
 views use `AdvocateRequiredMixin` / `ClientRequiredMixin` and must filter every
 query by the user's own record. `Document.shared_with_client` (default False)
 controls what clients may download. Full details: docs/user-roles.md.
+
+## 11. WakeelGarh platform additions
+
+Added fields only — no existing contract name or field was renamed or removed.
+
+* `Advocate`: `city`, `experience_years`, `bio`, `photo`, `verification_document`,
+  `verification_status` (`Pending`/`Verified`/`Rejected`), `verification_note`,
+  `verified_at`, `accepting_appointments`, `appointment_minutes`; helpers
+  `is_bookable`, `public_queryset()`. New specializations `Contract Law`, `Employment Law`.
+* `Client`: `city`.
+* `Document`: `case` is now **optional**; new optional `requirement` FK
+  (`related_name="documents"`). Every document has a case or a requirement.
+* `Hearing.clean()` also blocks hearings that overlap the lawyer's active consultation.
+* New apps and namespaces: `lawyers`, `requirements`, `appointments`,
+  `notifications`, `messaging` (see `docs/wakeelgarh-architecture.md`).
+* `/` shows a public landing page to visitors instead of redirecting to login.

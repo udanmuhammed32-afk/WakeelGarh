@@ -1,0 +1,36 @@
+{% extends "public_base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="text-center mb-4">
+    <div class="lex-eyebrow">Create your account</div>
+    <h1 class="lex-heading h2">Join WakeelGarh</h1>
+    <p class="text-muted">Choose how you want to use the platform.</p>
+  </div>
+  <div class="row g-4 justify-content-center">
+    <div class="col-12 col-md-6 col-lg-5">
+      <a class="card lex-card lex-choice-card h-100" href="{% url 'accounts:register_client' %}">
+        <div class="card-body p-4">
+          <div class="lex-choice-icon"><i class="bi bi-person"></i></div>
+          <h2 class="h4 lex-heading">I need a lawyer</h2>
+          <p class="text-muted mb-3">Describe your legal requirement, find verified lawyers, book consultations and track your case.</p>
+          <span class="btn lex-btn-primary">Register as Client</span>
+        </div>
+      </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-5">
+      <a class="card lex-card lex-choice-card h-100" href="{% url 'accounts:register_lawyer' %}">
+        <div class="card-body p-4">
+          <div class="lex-choice-icon"><i class="bi bi-briefcase"></i></div>
+          <h2 class="h4 lex-heading">I am a lawyer</h2>
+          <p class="text-muted mb-3">Create your professional profile, set your availability and manage appointments and cases. Profiles are verified before they are listed.</p>
+          <span class="btn lex-btn-gold">Register as Lawyer</span>
+        </div>
+      </a>
+    </div>
+  </div>
+  <p class="text-center text-muted mt-4">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+</section>
+{% endblock %}

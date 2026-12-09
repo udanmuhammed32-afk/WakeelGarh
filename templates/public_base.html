@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+{# Public layout: landing page, registration and the lawyer directory for visitors. #}
+
+{% block layout %}
+<header class="lex-public-nav">
+  <div class="container d-flex align-items-center gap-3 py-2">
+    <a class="lex-public-brand" href="{% url 'dashboard:home' %}">
+      <span class="lex-brand-mark" aria-hidden="true">{% include "partials/logo_mark.html" %}</span>
+      <span>
+        <span class="lex-brand-name">Wakeel<span class="text-gold">Garh</span></span>
+        <span class="lex-brand-sub">Legal Services Platform</span>
+      </span>
+    </a>
+    <nav class="ms-auto d-none d-md-flex align-items-center gap-3" aria-label="Public navigation">
+      <a href="{% url 'lawyers:directory' %}" class="lex-public-link">Find a Lawyer</a>
+      <a href="{% url 'dashboard:home' %}#how-it-works" class="lex-public-link">How it works</a>
+      <a href="{% url 'dashboard:home' %}#specializations" class="lex-public-link">Specializations</a>
+    </nav>
+    <div class="d-flex align-items-center gap-2 ms-auto ms-md-0">
+      {% include "partials/theme_toggle.html" %}
+      {% if user.is_authenticated %}
+        <a href="{% url 'accounts:home' %}" class="btn btn-sm lex-btn-primary"><i class="bi bi-grid-1x2"></i> My Dashboard</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn btn-sm btn-outline-secondary">Login</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-sm lex-btn-gold">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="lex-public-main">
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="lex-public-footer">
+  <div class="container py-4 d-flex flex-wrap justify-content-between gap-3">
+    <div>
+      <div class="fw-bold lex-serif">Wakeel<span class="text-gold">Garh</span></div>
+      <div class="small">Find verified lawyers, book consultations and track your legal matters.</div>
+    </div>
+    <div class="small d-flex flex-wrap gap-3 align-items-center">
+      <a href="{% url 'lawyers:directory' %}">Find a Lawyer</a>
+      <a href="{% url 'accounts:register_client' %}">Register as Client</a>
+      <a href="{% url 'accounts:register_lawyer' %}">Join as Lawyer</a>
+      <a href="{% url 'accounts:login' %}">Login</a>
+    </div>
+    <div class="small w-100 lex-footer-note"><i class="bi bi-shield-lock"></i> WakeelGarh provides legal reference information and connects you with lawyers. It does not give legal advice.</div>
+  </div>
+</footer>
+{% endblock layout %}

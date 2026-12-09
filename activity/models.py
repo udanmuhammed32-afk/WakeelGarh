@@ -5,7 +5,7 @@ from django.db import models
 
 
 class ActivityLog(models.Model):
-    """One important action performed by a staff member.
+    """One important action performed by a user (staff, lawyer or client).
 
     Entries are only ever created by real actions (see activity.services.log_activity);
     no historical activity is invented for records that existed before this log.
@@ -23,6 +23,19 @@ class ActivityLog(models.Model):
         HEARING_ADJOURNED = "hearing_adjourned", "Hearing adjourned"
         DOCUMENT_UPLOADED = "document_uploaded", "Document uploaded"
         TASK_COMPLETED = "task_completed", "Task completed"
+        # WakeelGarh platform events
+        CLIENT_REGISTERED = "client_registered", "Client registered"
+        LAWYER_REGISTERED = "lawyer_registered", "Lawyer registered"
+        LAWYER_VERIFIED = "lawyer_verified", "Lawyer verified"
+        LAWYER_REJECTED = "lawyer_rejected", "Lawyer verification rejected"
+        ACCOUNT_STATUS = "account_status", "Account activated/suspended"
+        REQUIREMENT_SUBMITTED = "requirement_submitted", "Legal requirement submitted"
+        APPOINTMENT_REQUESTED = "appointment_requested", "Appointment requested"
+        APPOINTMENT_CONFIRMED = "appointment_confirmed", "Appointment confirmed"
+        APPOINTMENT_REJECTED = "appointment_rejected", "Appointment rejected"
+        APPOINTMENT_CANCELLED = "appointment_cancelled", "Appointment cancelled"
+        APPOINTMENT_RESCHEDULED = "appointment_rescheduled", "Appointment rescheduled"
+        APPOINTMENT_COMPLETED = "appointment_completed", "Appointment completed"
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -85,4 +98,16 @@ ACTION_ICONS = {
     ActivityLog.Action.HEARING_ADJOURNED: "bi-calendar-x",
     ActivityLog.Action.DOCUMENT_UPLOADED: "bi-file-earmark-arrow-up",
     ActivityLog.Action.TASK_COMPLETED: "bi-check2-square",
+    ActivityLog.Action.CLIENT_REGISTERED: "bi-person-plus",
+    ActivityLog.Action.LAWYER_REGISTERED: "bi-person-badge",
+    ActivityLog.Action.LAWYER_VERIFIED: "bi-patch-check",
+    ActivityLog.Action.LAWYER_REJECTED: "bi-patch-exclamation",
+    ActivityLog.Action.ACCOUNT_STATUS: "bi-person-gear",
+    ActivityLog.Action.REQUIREMENT_SUBMITTED: "bi-file-earmark-text",
+    ActivityLog.Action.APPOINTMENT_REQUESTED: "bi-calendar-plus",
+    ActivityLog.Action.APPOINTMENT_CONFIRMED: "bi-calendar-check",
+    ActivityLog.Action.APPOINTMENT_REJECTED: "bi-calendar-x",
+    ActivityLog.Action.APPOINTMENT_CANCELLED: "bi-calendar-minus",
+    ActivityLog.Action.APPOINTMENT_RESCHEDULED: "bi-calendar2-week",
+    ActivityLog.Action.APPOINTMENT_COMPLETED: "bi-check2-circle",
 }

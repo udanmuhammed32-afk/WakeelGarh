@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}{{ requirement.reference }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Legal Requirement · {{ requirement.reference }}</div>
+    <h1 class="h3 mb-1 lex-heading">{{ requirement.title }}</h1>
+    <p class="text-muted mb-0">{{ requirement.category }} · {{ requirement.city }} · submitted {{ requirement.created_at|date:"d M Y" }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="{{ requirement.status|status_badge }}">{{ requirement.status }}</span>
+    {% if is_owner and requirement.is_open %}
+      <a href="{% url 'lawyers:directory' %}?specialization={{ requirement.category|urlencode }}&city={{ requirement.city|urlencode }}&requirement={{ requirement.pk }}" class="btn lex-btn-primary"><i class="bi bi-search"></i> Find a Lawyer</a>
+      {% if requirement.selected_advocate %}<a href="{% url 'appointments:book' requirement.selected_advocate.pk %}?requirement={{ requirement.pk }}" class="btn lex-btn-gold"><i class="bi bi-calendar-plus"></i> Book Appointment</a>{% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-file-earmark-text"></i> Details</h2></div>
+      <div class="card-body">
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-4">Reference</dt><dd class="col-sm-8">{{ requirement.reference }}</dd>
+          <dt class="col-sm-4">Legal category</dt><dd class="col-sm-8">{{ requirement.category }}</dd>
+          <dt class="col-sm-4">Preferred meeting</dt><dd class="col-sm-8">{{ requirement.get_meeting_type_display }}</dd>
+          <dt class="col-sm-4">Preferred date / time</dt><dd class="col-sm-8">{{ requirement.preferred_date|date:"d M Y"|default:"Flexible" }}{% if requirement.preferred_time %}, {{ requirement.preferred_time|time:"h:i A" }}{% endif %}</dd>
+          <dt class="col-sm-4">Budget</dt><dd class="col-sm-8">{{ requirement.budget|default:"Not specified" }}</dd>
+          <dt class="col-sm-4">Description</dt><dd class="col-sm-8">{{ requirement.description|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Additional requirements</dt><dd class="col-sm-8 mb-0">{{ requirement.additional_requirements|default:"—"|linebreaksbr }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4" id="documents">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Supporting Documents</h2></div>
+      {% if documents %}
+        <ul class="lex-list">
+          {% for doc in documents %}
+          <li class="align-items-center">
+            <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
+            <div class="min-w-0 flex-grow-1">
+              <div class="lex-list-title">{{ doc.title }}</div>
+              <div class="lex-list-meta">{{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}</div>
+            </div>
+            <a href="{% url 'requirements:document' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No documents attached.</strong></div>
+      {% endif %}
+      {% if is_owner and requirement.is_open %}
+      <div class="card-footer">
+        <form method="post" action="{% url 'requirements:add_document' requirement.pk %}" enctype="multipart/form-data" class="row g-2 align-items-end">
+          {% csrf_token %}
+          <div class="col-md-5"><label class="form-label small mb-1" for="id_doc_title">Title</label><input type="text" name="title" id="id_doc_title" maxlength="200" required class="form-control form-control-sm"></div>
+          <div class="col-md-5"><label class="form-label small mb-1" for="id_doc_file">File</label><input type="file" name="file" id="id_doc_file" required class="form-control form-control-sm"></div>
+          <div class="col-md-2"><button type="submit" class="btn btn-sm lex-btn-primary w-100">Add</button></div>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-event"></i> Appointments for this requirement</h2></div>
+      {% if appointments %}
+        <ul class="lex-list">
+          {% for a in appointments %}
+          <li class="align-items-center">
+            <div class="min-w-0 flex-grow-1">
+              <a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.date|date:"D d M Y" }}, {{ a.start_time|time:"h:i A" }} – {{ a.end_time|time:"h:i A" }}</a>
+              <div class="lex-list-meta">{{ a.advocate.name }} · {{ a.get_meeting_mode_display }}</div>
+            </div>
+            <span class="{{ a.status|status_badge }}">{{ a.get_status_display }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>No appointments yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    {% if role != "client" %}
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person"></i> Client</h2></div>
+      <div class="card-body">
+        <div class="fw-semibold">{{ requirement.client.name }}</div>
+        <div class="small"><i class="bi bi-telephone"></i> {{ requirement.client.phone }}</div>
+        {% if requirement.client.email %}<div class="small"><i class="bi bi-envelope"></i> {{ requirement.client.email }}</div>{% endif %}
+        <div class="small text-muted"><i class="bi bi-geo-alt"></i> {{ requirement.client.city|default:requirement.city }}</div>
+      </div>
+    </div>
+    {% endif %}
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-badge"></i> Lawyer</h2></div>
+      <div class="card-body">
+        {% if requirement.selected_advocate %}
+          <div class="fw-semibold">{{ requirement.selected_advocate.name }}</div>
+          <div class="small text-muted">{{ requirement.selected_advocate.specialization }}</div>
+        {% else %}
+          <p class="text-muted small mb-0">No lawyer selected yet.{% if is_owner and requirement.is_open %} Use <strong>Find a Lawyer</strong> to choose one.{% endif %}</p>
+        {% endif %}
+        {% if requirement.case %}
+          <hr><div class="small">Linked case: <strong>{{ requirement.case.case_number }}</strong></div>
+        {% endif %}
+      </div>
+    </div>
+    {% if is_owner and requirement.is_open %}
+    <div class="card lex-card mb-4">
+      <div class="card-body d-grid gap-2">
+        <form method="post" action="{% url 'requirements:status' requirement.pk %}" data-confirm="Mark this requirement as resolved?" data-confirm-button="Mark resolved">
+          {% csrf_token %}<input type="hidden" name="action" value="resolve">
+          <button type="submit" class="btn btn-outline-success w-100"><i class="bi bi-check2-circle"></i> Mark as Resolved</button>
+        </form>
+        <form method="post" action="{% url 'requirements:status' requirement.pk %}" data-confirm="Cancel this requirement?" data-confirm-button="Cancel requirement">
+          {% csrf_token %}<input type="hidden" name="action" value="cancel">
+          <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Cancel Requirement</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

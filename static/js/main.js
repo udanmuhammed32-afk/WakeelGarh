@@ -1,4 +1,4 @@
-// LexChamber - shared JavaScript (vanilla, no frameworks).
+// WakeelGarh - shared JavaScript (vanilla, no frameworks).
 
 document.addEventListener("DOMContentLoaded", function () {
   var bs = window.bootstrap;
@@ -105,3 +105,117 @@ document.addEventListener("DOMContentLoaded", function () {
     button.addEventListener("click", function () { window.print(); });
   });
 });
+
+// ---- Theme switch (Light / Dark / System), saved in localStorage.
+(function () {
+  var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+
+  function stored() {
+    try { return localStorage.getItem("wg-theme") || "system"; } catch (e) { return "system"; }
+  }
+
+  function apply(choice) {
+    var dark = choice === "dark" || (choice === "system" && media && media.matches);
+    document.documentElement.setAttribute("data-bs-theme", dark ? "dark" : "light");
+    document.documentElement.setAttribute("data-wg-theme", choice);
+    var icon = choice === "dark" ? "bi-moon-stars" : choice === "light" ? "bi-sun" : "bi-circle-half";
+    document.querySelectorAll("[data-wg-theme-icon]").forEach(function (el) {
+      el.className = "bi " + icon;
+    });
+    document.querySelectorAll("[data-wg-theme-set]").forEach(function (el) {
+      el.classList.toggle("active", el.getAttribute("data-wg-theme-set") === choice);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    apply(stored());
+    document.querySelectorAll("[data-wg-theme-set]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        var choice = el.getAttribute("data-wg-theme-set");
+        try { localStorage.setItem("wg-theme", choice); } catch (e) {}
+        apply(choice);
+      });
+    });
+  });
+
+  if (media && media.addEventListener) {
+    media.addEventListener("change", function () {
+      if (stored() === "system") apply("system");
+    });
+  }
+})();
+
+// ---- Notification bell: polls the server so new notifications appear without a reload.
+(function () {
+  var POLL_MS = 15000;
+
+  function escapeHtml(text) {
+    var div = document.createElement("div");
+    div.textContent = text == null ? "" : String(text);
+    return div.innerHTML;
+  }
+
+  function csrfToken() {
+    var match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+
+  function render(bell, data) {
+    var badge = bell.querySelector("[data-wg-unread]");
+    badge.textContent = data.unread_count > 99 ? "99+" : data.unread_count;
+    badge.classList.toggle("d-none", !data.unread_count);
+    var list = bell.querySelector("[data-wg-items]");
+    if (!data.items.length) {
+      list.innerHTML = '<div class="text-muted small p-3">No notifications yet.</div>';
+      return;
+    }
+    list.innerHTML = data.items.map(function (n) {
+      return '<a class="lex-bell-item' + (n.is_read ? "" : " is-unread") + '" href="' + escapeHtml(n.open_url) + '">' +
+        '<i class="bi ' + escapeHtml(n.icon) + '" aria-hidden="true"></i>' +
+        '<span class="min-w-0"><span class="d-block fw-semibold">' + escapeHtml(n.title) + "</span>" +
+        (n.message ? '<span class="d-block small">' + escapeHtml(n.message) + "</span>" : "") +
+        '<span class="d-block small text-muted">' + escapeHtml(n.when) + "</span></span></a>";
+    }).join("");
+  }
+
+  function poll(bell) {
+    fetch(bell.getAttribute("data-feed-url"), { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (response) { return response.ok ? response.json() : null; })
+      .then(function (data) { if (data) render(bell, data); })
+      .catch(function () { /* offline: try again on the next tick */ });
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    var bell = document.querySelector("[data-wg-notifications]");
+    if (!bell || !window.fetch) return;
+    poll(bell);
+    setInterval(function () { if (!document.hidden) poll(bell); }, POLL_MS);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) poll(bell); });
+    var readAll = bell.querySelector("[data-wg-read-all]");
+    readAll.addEventListener("click", function () {
+      fetch(bell.getAttribute("data-read-all-url"), {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRFToken": csrfToken(), "X-Requested-With": "fetch" },
+      }).then(function () { poll(bell); });
+    });
+  });
+})();
+
+/* Booking forms: clicking a free slot fills in the date and time fields. */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (event) {
+    var slot = event.target.closest("[data-wg-slot]");
+    if (!slot) return;
+    var form = document.querySelector("[data-wg-booking-form]");
+    if (!form) return;
+    event.preventDefault();
+    ["date", "start", "end"].forEach(function (key) {
+      var input = form.querySelector('[data-wg-field="' + key + '"]');
+      if (input) input.value = slot.getAttribute("data-" + key) || "";
+    });
+    document.querySelectorAll("[data-wg-slot].active").forEach(function (el) { el.classList.remove("active"); });
+    slot.classList.add("active");
+  });
+})();

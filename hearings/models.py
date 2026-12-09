@@ -114,3 +114,25 @@ class Hearing(models.Model):
                     f"{self.advocate} already has a hearing during this time: {details}.",
                     code=ConflictDetector.ERROR_CODE,
                 )
+            # WakeelGarh: a lawyer cannot be in court during a reserved client consultation.
+            from django.apps import apps
+
+            appointment_model = apps.get_model("appointments", "Appointment")
+            clash = (
+                appointment_model.objects.filter(
+                    advocate_id=self.advocate_id,
+                    date=self.hearing_date,
+                    status__in=appointment_model.ACTIVE_STATUSES,
+                    start_time__lt=self.end_time,
+                    end_time__gt=self.start_time,
+                )
+                .order_by("start_time")
+                .first()
+            )
+            if clash:
+                raise ValidationError(
+                    f"{self.advocate} has a client consultation from "
+                    f"{clash.start_time:%H:%M} to {clash.end_time:%H:%M} on this date. "
+                    "Reschedule or cancel it first.",
+                    code="appointment_conflict",
+                )

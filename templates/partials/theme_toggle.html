@@ -1,0 +1,12 @@
+{# Theme switch: Light / Dark / System. Saved in this browser (localStorage). #}
+<div class="dropdown {{ extra_class }}">
+  <button class="btn lex-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Change theme" title="Change theme">
+    <i class="bi bi-circle-half" data-wg-theme-icon aria-hidden="true"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end lex-dropdown lex-theme-menu">
+    <li><h6 class="dropdown-header">Theme</h6></li>
+    <li><button type="button" class="dropdown-item" data-wg-theme-set="light"><i class="bi bi-sun"></i> Light</button></li>
+    <li><button type="button" class="dropdown-item" data-wg-theme-set="dark"><i class="bi bi-moon-stars"></i> Dark</button></li>
+    <li><button type="button" class="dropdown-item" data-wg-theme-set="system"><i class="bi bi-circle-half"></i> System</button></li>
+  </ul>
+</div>

@@ -8,6 +8,9 @@ urlpatterns = [
     path("login/", views.LexLoginView.as_view(), name="login"),
     path("logout/", views.LexLogoutView.as_view(), name="logout"),
     path("home/", views.RoleHomeView.as_view(), name="home"),
+    path("register/", views.RegisterChoiceView.as_view(), name="register"),
+    path("register/client/", views.ClientRegisterView.as_view(), name="register_client"),
+    path("register/lawyer/", views.LawyerRegisterView.as_view(), name="register_lawyer"),
     path("password/", views.LexPasswordChangeView.as_view(), name="password_change"),
     path("password/done/", views.LexPasswordChangeDoneView.as_view(), name="password_change_done"),
     # Admin-only user account management

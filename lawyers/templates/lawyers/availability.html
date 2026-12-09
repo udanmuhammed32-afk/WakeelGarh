@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}My Availability{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Availability Calendar</div>
+    <h1 class="h3 mb-1 lex-heading">My Availability</h1>
+    <p class="text-muted mb-0">Clients only see free slots calculated from these hours, minus breaks, blocked times, court hearings and reserved appointments. Times are Pakistan Standard Time.</p>
+  </div>
+  <a href="{% url 'appointments:list' %}" class="btn btn-outline-secondary"><i class="bi bi-calendar-event"></i> Appointments</a>
+</div>
+{% if not advocate.is_verified %}<div class="alert alert-warning small"><i class="bi bi-hourglass-split"></i> Your profile is not verified yet, so clients cannot book you. You can still prepare your schedule.</div>{% endif %}
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <form method="post" class="card lex-card mb-4">
+      {% csrf_token %}
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-clock"></i> Working Days &amp; Hours</h2></div>
+      <div class="table-responsive">
+        <table class="table lex-table align-middle mb-0">
+          <thead><tr><th>Day</th><th>Working</th><th>From</th><th>To</th><th>Break from</th><th>Break to</th></tr></thead>
+          <tbody>
+            {% for f in day_forms %}
+            <tr>
+              <td class="fw-semibold">{{ f.day_name }}{% for e in f.non_field_errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</td>
+              <td><div class="form-check form-switch">{{ f.working }}</div></td>
+              <td>{{ f.start_time }}</td><td>{{ f.end_time }}</td><td>{{ f.break_start }}</td><td>{{ f.break_end }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-body border-top">
+        <div class="row">
+          {% for field in settings_form %}<div class="col-md-6">{% include "partials/form_field.html" %}</div>{% endfor %}
+        </div>
+        <div class="text-end"><button type="submit" class="btn lex-btn-primary">Save Availability</button></div>
+      </div>
+    </form>
+
+    <div class="card lex-card mb-4" id="time-off">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-x"></i> Unavailable Dates &amp; Blocked Times</h2></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'lawyers:time_off_add' %}" class="row g-2 align-items-end mb-3">
+          {% csrf_token %}
+          <div class="col-md-3"><label class="form-label small mb-1" for="{{ time_off_form.date.id_for_label }}">Date</label>{{ time_off_form.date }}</div>
+          <div class="col-md-2"><label class="form-label small mb-1" for="{{ time_off_form.start_time.id_for_label }}">From</label>{{ time_off_form.start_time }}</div>
+          <div class="col-md-2"><label class="form-label small mb-1" for="{{ time_off_form.end_time.id_for_label }}">To</label>{{ time_off_form.end_time }}</div>
+          <div class="col-md-3"><label class="form-label small mb-1" for="{{ time_off_form.reason.id_for_label }}">Reason (private)</label>{{ time_off_form.reason }}</div>
+          <div class="col-md-2"><button type="submit" class="btn lex-btn-outline w-100">Block</button></div>
+          <div class="col-12 form-text">Leave both times empty to block the whole day.</div>
+        </form>
+        {% if time_off %}
+          <ul class="lex-list">
+            {% for block in time_off %}
+            <li class="align-items-center">
+              <div class="flex-grow-1"><div class="lex-list-title">{{ block }}</div>{% if block.reason %}<div class="lex-list-meta">{{ block.reason }}</div>{% endif %}</div>
+              <form method="post" action="{% url 'lawyers:time_off_delete' block.pk %}" class="m-0" data-confirm="Remove this blocked time?" data-confirm-button="Remove">
+                {% csrf_token %}<button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i><span class="visually-hidden">Remove</span></button>
+              </form>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted small mb-0">No blocked dates or times.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-eye"></i> What clients see (7 days)</h2></div>
+      <div class="card-body">
+        {% for day, slots in preview %}
+          <div class="mb-2"><div class="small fw-semibold">{{ day|date:"D d M" }}</div>{% for start, end in slots %}<span class="lex-slot">{{ start|time:"h:i A" }}</span>{% endfor %}</div>
+        {% empty %}
+          <p class="text-muted small mb-0">No free slots in the next 7 days.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-hourglass-split"></i> Pending Requests</h2></div>
+      {% if pending %}<ul class="lex-list">{% for a in pending %}<li><div><a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.client.name }}</a><div class="lex-list-meta">{{ a.date|date:"D d M" }}, {{ a.start_time|time:"h:i A" }} · {{ a.get_status_display }}</div></div></li>{% endfor %}</ul>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No pending requests.</strong></div>{% endif %}
+    </div>
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-check"></i> Booked</h2></div>
+      {% if booked %}<ul class="lex-list">{% for a in booked %}<li><div><a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.client.name }}</a><div class="lex-list-meta">{{ a.date|date:"D d M" }}, {{ a.start_time|time:"h:i A" }} – {{ a.end_time|time:"h:i A" }}</div></div></li>{% endfor %}</ul>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No confirmed appointments.</strong></div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

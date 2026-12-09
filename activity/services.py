@@ -69,7 +69,7 @@ def build_case_timeline(case):
             "when": case.created_at,
             "date_only": False,
             "title": "Case created",
-            "detail": f"Case {case.case_number} was registered in LexChamber.",
+            "detail": f"Case {case.case_number} was registered in WakeelGarh.",
             "icon": "bi-folder-plus",
             "tone": "navy",
             "user": None,

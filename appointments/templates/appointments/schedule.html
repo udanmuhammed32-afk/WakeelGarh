@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}My Schedule{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Lawyer Calendar</div>
+    <h1 class="h3 mb-1 lex-heading">My Schedule</h1>
+    <p class="text-muted mb-0">{{ start|date:"d M" }} – {{ end|date:"d M Y" }} · <span class="lex-badge lex-badge-filed">Consultation</span> client meetings and <span class="lex-badge lex-badge-hearing">Court hearing</span> court dates.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="?from={{ previous }}" class="btn btn-outline-secondary"><i class="bi bi-chevron-left"></i></a>
+    <a href="?" class="btn btn-outline-secondary">Today</a>
+    <a href="?from={{ next }}" class="btn btn-outline-secondary"><i class="bi bi-chevron-right"></i></a>
+    <a href="{% url 'lawyers:availability' %}" class="btn lex-btn-outline"><i class="bi bi-clock"></i> Availability</a>
+  </div>
+</div>
+<div class="card lex-card">
+  <ul class="lex-list">
+    {% for day, events in days %}
+      <li class="{% if day == today %}lex-unread{% endif %}">
+        <div style="width:7.5rem" class="flex-shrink-0"><div class="fw-semibold">{{ day|date:"D d M" }}</div>{% if day == today %}<div class="small text-gold fw-semibold">Today</div>{% endif %}</div>
+        <div class="flex-grow-1 min-w-0">
+          {% for e in events %}
+            <a href="{{ e.url }}" class="d-flex gap-2 align-items-center text-decoration-none mb-1">
+              <span class="lex-badge {% if e.kind == 'hearing' %}lex-badge-hearing{% else %}lex-badge-filed{% endif %}">{% if e.kind == 'hearing' %}Court hearing{% else %}Consultation{% endif %}</span>
+              <span class="small text-nowrap">{{ e.start|time:"h:i A" }} – {{ e.end|time:"h:i A" }}</span>
+              <span class="small text-truncate">{{ e.title }} <span class="text-muted">· {{ e.detail }}</span></span>
+            </a>
+          {% empty %}<span class="small text-muted">Free</span>{% endfor %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

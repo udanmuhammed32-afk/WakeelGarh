@@ -16,6 +16,7 @@ class Client(models.Model):
     phone = models.CharField("Phone Number", max_length=20, validators=[phone_validator])
     email = models.EmailField("Email Address", blank=True)
     address = models.TextField("Address")
+    city = models.CharField("City", max_length=80, blank=True)
     created_at = models.DateTimeField("Registration Date", auto_now_add=True)
     updated_at = models.DateTimeField("Last Updated", auto_now=True)
 
@@ -27,3 +28,8 @@ class Client(models.Model):
 
     def get_absolute_url(self):
         return reverse("clients:detail", args=[self.pk])
+
+    def profile_completion(self):
+        """Percentage of the client profile that is filled in."""
+        fields = [self.name, self.phone, self.email, self.city, self.address]
+        return round(100 * sum(1 for value in fields if value) / len(fields))

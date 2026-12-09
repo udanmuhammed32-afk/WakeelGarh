@@ -1,4 +1,4 @@
-# LexChamber — Running and Testing the Upgraded Project
+# WakeelGarh — Running and Testing the Upgraded Project
 
 ## 1. Run the project
 

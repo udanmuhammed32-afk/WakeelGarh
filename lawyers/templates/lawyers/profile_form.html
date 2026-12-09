@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}My Lawyer Profile{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-9">
+    <div class="lex-eyebrow">My Profile</div>
+    <h1 class="h3 mb-1 lex-heading">Edit professional profile</h1>
+    <p class="lex-required-note mb-4">
+      Status: <strong>{{ object.get_verification_status_display }}</strong>.
+      {% if object.verification_status == "Rejected" %}Saving will resubmit your profile for verification.{% endif %}
+      Profile {{ object.profile_completion }}% complete.
+    </p>
+    <div class="card lex-card lex-form-card">
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name == 'bio' or field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/form_field.html" %}</div>
+            {% endfor %}
+          </div>
+          <div class="lex-form-actions">
+            <a href="{% url 'portal:advocate_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

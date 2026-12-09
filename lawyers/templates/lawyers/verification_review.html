@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Review {{ lawyer.name }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Lawyer Verification</div>
+    <h1 class="h3 mb-1 lex-heading">{{ lawyer.name }}</h1>
+    <p class="text-muted mb-0">Status: <span class="{{ lawyer.verification_status|status_badge }}">{{ lawyer.get_verification_status_display }}</span>{% if lawyer.verified_at %} · verified {{ lawyer.verified_at|date:"d M Y" }}{% endif %}</p>
+  </div>
+  <a href="{% url 'lawyers:verification' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-body">
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-4">Login</dt><dd class="col-sm-8">{% if login %}{{ login.get_username }} · {% if login.is_active %}active{% else %}suspended{% endif %}{% else %}No login (chamber record){% endif %}</dd>
+          <dt class="col-sm-4">Bar registration</dt><dd class="col-sm-8">{{ lawyer.bar_registration_number|default:"—" }}</dd>
+          <dt class="col-sm-4">Specialization</dt><dd class="col-sm-8">{{ lawyer.specialization|default:"—" }}</dd>
+          <dt class="col-sm-4">Experience</dt><dd class="col-sm-8">{{ lawyer.experience_years|default_if_none:"—" }} years</dd>
+          <dt class="col-sm-4">Practice city</dt><dd class="col-sm-8">{{ lawyer.city|default:"—" }}</dd>
+          <dt class="col-sm-4">Office address</dt><dd class="col-sm-8">{{ lawyer.address|default:"—"|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Phone / Email</dt><dd class="col-sm-8">{{ lawyer.phone }} · {{ lawyer.email|default:"—" }}</dd>
+          <dt class="col-sm-4">Introduction</dt><dd class="col-sm-8">{{ lawyer.bio|default:"—"|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Verification document</dt><dd class="col-sm-8">{% if lawyer.verification_document %}<a href="{% url 'lawyers:verification_document' lawyer.pk %}"><i class="bi bi-download"></i> Download</a>{% else %}Not provided{% endif %}</dd>
+          <dt class="col-sm-4">Photo</dt><dd class="col-sm-8 mb-0">{% if lawyer.photo %}<img src="{% url 'lawyers:photo' lawyer.pk %}" alt="Photo of {{ lawyer.name }}" class="lex-lawyer-photo">{% else %}Not provided{% endif %}</dd>
+        </dl>
+      </div>
+      {% if lawyer.verification_note %}<div class="card-footer small">Last note: {{ lawyer.verification_note }}</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-patch-check"></i> Decision</h2></div>
+      <div class="card-body">
+        <p class="small text-muted">Check the bar registration with the relevant Bar Council before verifying. The lawyer is notified of your decision.</p>
+        <form method="post" action="{% url 'lawyers:decide' lawyer.pk %}">
+          {% csrf_token %}
+          <label class="form-label small" for="id_note">Note (required when rejecting)</label>
+          <textarea name="note" id="id_note" rows="3" maxlength="300" class="form-control mb-3"></textarea>
+          <div class="d-grid gap-2">
+            <button type="submit" name="decision" value="verify" class="btn btn-success"><i class="bi bi-patch-check"></i> Verify Lawyer</button>
+            <button type="submit" name="decision" value="reject" class="btn btn-outline-danger"><i class="bi bi-x-octagon"></i> Reject Verification</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

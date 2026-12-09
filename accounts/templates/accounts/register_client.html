@@ -1,0 +1,33 @@
+{% extends "public_base.html" %}
+
+{% block title %}Register as Client{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-8 col-xl-7">
+      <div class="lex-eyebrow">Client registration</div>
+      <h1 class="h3 lex-heading mb-1">Create your client account</h1>
+      <p class="lex-required-note mb-4"><i class="bi bi-info-circle"></i> Fields marked <span class="text-danger">*</span> are required. Your details are only shared with lawyers you engage.</p>
+      <div class="card lex-card lex-form-card">
+        <div class="card-body">
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <form method="post" novalidate autocomplete="off">
+            {% csrf_token %}
+            <div class="row">
+              {% for field in form %}
+                <div class="{% if field.name == 'address' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/form_field.html" %}</div>
+              {% endfor %}
+            </div>
+            <div class="lex-form-actions">
+              <a href="{% url 'accounts:register' %}" class="btn btn-outline-secondary">Back</a>
+              <button type="submit" class="btn lex-btn-primary"><i class="bi bi-person-check"></i> Create Account</button>
+            </div>
+          </form>
+        </div>
+      </div>
+      <p class="text-center text-muted mt-3">Already registered? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

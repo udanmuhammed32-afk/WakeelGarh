@@ -1,4 +1,4 @@
-# LexChamber — New Features
+# WakeelGarh — New Features
 
 All new pages are staff-only (`StaffRequiredMixin`), every state change uses
 POST with CSRF, and every new list is paginated. No feature gives legal

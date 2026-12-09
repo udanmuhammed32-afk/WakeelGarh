@@ -325,4 +325,70 @@ def get_dashboard_context():
         "pending_tasks": recent["tasks"],
         "recent_activities": recent["activities"],
         "today": timezone.localdate(),
+        **get_platform_context(),
+    }
+
+
+# ---------------------------------------------------------------------------
+# WakeelGarh platform overview for the Super Admin
+# ---------------------------------------------------------------------------
+
+
+def get_platform_context():
+    """Lawyer verification, requirements, bookings and conflict alerts."""
+    Advocate = get_model_or_none("advocates", "Advocate")
+    Client = get_model_or_none("clients", "Client")
+    Requirement = get_model_or_none("requirements", "LegalRequirement")
+    Appointment = get_model_or_none("appointments", "Appointment")
+    if not all([Advocate, Client, Requirement, Appointment]):
+        return {"platform": None}
+
+    from django.contrib.auth import get_user_model
+
+    from appointments.services import conflict_alerts, expire_stale
+
+    expire_stale()
+    today = timezone.localdate()
+    status = Appointment.Status
+    verification = Advocate.Verification
+    stats = {
+        "clients": Client.objects.count(),
+        "lawyers": Advocate.objects.count(),
+        "verified_lawyers": Advocate.objects.filter(
+            verification_status=verification.VERIFIED
+        ).count(),
+        "pending_lawyers": Advocate.objects.filter(
+            verification_status=verification.PENDING
+        ).count(),
+        "requirements": Requirement.objects.count(),
+        "open_requirements": Requirement.objects.filter(
+            status__in=Requirement.OPEN_STATUSES
+        ).count(),
+        "pending_appointments": Appointment.objects.filter(status=status.PENDING).count(),
+        "confirmed_appointments": Appointment.objects.filter(
+            status=status.CONFIRMED, date__gte=today
+        ).count(),
+        "todays_appointments": Appointment.objects.filter(
+            date=today, status__in=Appointment.ACTIVE_STATUSES
+        ).count(),
+        "completed_appointments": Appointment.objects.filter(status=status.COMPLETED).count(),
+    }
+    users = (
+        get_user_model()
+        .objects.filter(is_staff=False)
+        .select_related("profile__client", "profile__advocate")
+    )
+    return {
+        "platform": stats,
+        "conflict_alerts": _safe("conflict alerts", conflict_alerts, []),
+        "verification_requests": Advocate.objects.filter(
+            verification_status=verification.PENDING
+        ).order_by("created_at")[:6],
+        "latest_bookings": Appointment.objects.select_related("client", "advocate").order_by(
+            "-created_at"
+        )[:8],
+        "recent_registrations": users.order_by("-date_joined")[:6],
+        "latest_requirements": Requirement.objects.select_related("client").order_by("-created_at")[
+            :6
+        ],
     }

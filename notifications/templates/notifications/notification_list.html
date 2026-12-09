@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Notification Centre</div>
+    <h1 class="h3 mb-1 lex-heading">Notifications</h1>
+    <p class="text-muted mb-0">{{ unread_total }} unread notification{{ unread_total|pluralize }}.</p>
+  </div>
+  {% if unread_total %}
+  <form method="post" action="{% url 'notifications:read_all' %}" class="m-0">
+    {% csrf_token %}
+    <button type="submit" class="btn lex-btn-outline"><i class="bi bi-check2-all"></i> Mark all as read</button>
+  </form>
+  {% endif %}
+</div>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if show != 'unread' %}active{% endif %}" href="?show=all">All</a></li>
+  <li class="nav-item"><a class="nav-link {% if show == 'unread' %}active{% endif %}" href="?show=unread">Unread</a></li>
+</ul>
+
+<div class="card lex-card">
+  {% if notifications %}
+    <ul class="lex-list">
+      {% for n in notifications %}
+      <li class="align-items-center {% if not n.is_read %}lex-unread{% endif %}">
+        <div class="lex-list-icon"><i class="bi {{ n.icon }}"></i></div>
+        <div class="min-w-0 flex-grow-1">
+          <a class="lex-list-title" href="{% url 'notifications:open' n.pk %}">{{ n.title }}</a>
+          {% if n.message %}<div class="small">{{ n.message }}</div>{% endif %}
+          <div class="lex-list-meta">{{ n.get_event_display }} · {{ n.created_at|date:"d M Y, h:i A" }}{% if not n.is_read %} · <strong class="text-danger">Unread</strong>{% endif %}</div>
+        </div>
+        {% if not n.is_read %}
+        <form method="post" action="{% url 'notifications:read' n.pk %}" class="m-0">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-sm btn-outline-secondary" title="Mark as read"><i class="bi bi-check2"></i><span class="d-none d-md-inline"> Mark read</span></button>
+        </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="lex-empty-state">
+      <strong>No notifications{% if show == 'unread' %} unread{% endif %}.</strong>
+      <div class="text-muted small">Updates about registrations, appointments, messages and cases appear here.</div>
+    </div>
+  {% endif %}
+</div>
+{% include "partials/pagination_qs.html" %}
+{% endblock %}

@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.contrib.auth import login
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
@@ -7,13 +8,18 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views import View
-from django.views.generic import FormView, ListView
+from django.views.generic import FormView, ListView, TemplateView
 
+from activity.models import ActivityLog
+from activity.services import log_activity
 from advocates.models import Advocate
 from clients.models import Client
+from notifications.services import Event, notify_admins
 
 from .forms import (
     AdminSetPasswordForm,
+    ClientRegistrationForm,
+    LawyerRegistrationForm,
     LexPasswordChangeForm,
     PortalAccountForm,
     StaffAuthenticationForm,
@@ -31,6 +37,87 @@ class LexLoginView(auth_views.LoginView):
 
     def get_default_redirect_url(self):
         return get_role_home_url(self.request.user) or reverse("accounts:login")
+
+
+class AnonymousOnlyMixin:
+    """Logged-in users are sent to their own dashboard instead."""
+
+    def dispatch(self, request, *args, **kwargs):
+        if request.user.is_authenticated:
+            return redirect(get_role_home_url(request.user) or "accounts:login")
+        return super().dispatch(request, *args, **kwargs)
+
+
+class RegisterChoiceView(AnonymousOnlyMixin, TemplateView):
+    template_name = "accounts/register_choice.html"
+
+
+class ClientRegisterView(AnonymousOnlyMixin, FormView):
+    """Anyone can register as a client. Creates User + Client + profile link."""
+
+    template_name = "accounts/register_client.html"
+    form_class = ClientRegistrationForm
+
+    def form_valid(self, form):
+        user = form.save()
+        client = user.profile.client
+        log_activity(
+            user,
+            ActivityLog.Action.CLIENT_REGISTERED,
+            obj=client,
+            description=f"Client “{client.name}” registered.",
+        )
+        notify_admins(
+            Event.CLIENT_REGISTERED,
+            "New client registration",
+            f"{client.name} registered as a client.",
+            url=reverse("clients:detail", args=[client.pk]),
+            obj=client,
+        )
+        login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(
+            self.request, f"Welcome to WakeelGarh, {client.name}! Your account is ready."
+        )
+        return redirect("portal:client_dashboard")
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Please correct the errors below.")
+        return super().form_invalid(form)
+
+
+class LawyerRegisterView(AnonymousOnlyMixin, FormView):
+    """Lawyers register themselves; they stay unlisted until a Super Admin verifies them."""
+
+    template_name = "accounts/register_lawyer.html"
+    form_class = LawyerRegistrationForm
+
+    def form_valid(self, form):
+        user = form.save()
+        advocate = user.profile.advocate
+        log_activity(
+            user,
+            ActivityLog.Action.LAWYER_REGISTERED,
+            obj=advocate,
+            description=f"Lawyer “{advocate.name}” registered (pending verification).",
+        )
+        notify_admins(
+            Event.LAWYER_REGISTERED,
+            "New lawyer registration",
+            f"{advocate.name} registered and is waiting for verification.",
+            url=reverse("lawyers:review", args=[advocate.pk]),
+            obj=advocate,
+        )
+        login(self.request, user, backend="django.contrib.auth.backends.ModelBackend")
+        messages.success(
+            self.request,
+            "Your lawyer account was created. Your profile is pending verification by the "
+            "WakeelGarh Super Admin; clients can book you once it is verified.",
+        )
+        return redirect("portal:advocate_dashboard")
+
+    def form_invalid(self, form):
+        messages.error(self.request, "Please correct the errors below.")
+        return super().form_invalid(form)
 
 
 class LexLogoutView(auth_views.LogoutView):
@@ -157,6 +244,12 @@ class AccountToggleActiveView(StaffRequiredMixin, View):
         user.is_active = not user.is_active
         user.save(update_fields=["is_active"])
         state = "activated" if user.is_active else "deactivated"
+        log_activity(
+            request.user,
+            ActivityLog.Action.ACCOUNT_STATUS,
+            obj=profile.linked_record,
+            description=f"Login “{user.get_username()}” was {state}.",
+        )
         messages.success(request, f"Account “{user.get_username()}” was {state}.")
         return redirect("accounts:users")
 

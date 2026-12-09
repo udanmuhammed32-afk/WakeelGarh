@@ -71,7 +71,7 @@ URL names follow the project convention (`create`/`update`) from
 `docs/integration-contract.md`; paths use `add/` and `edit/`.
 The navbar's **Cases** link enabled itself once `cases:list` existed.
 All pages require a logged-in **staff** user (`StaffRequiredMixin`), as
-everywhere else in LexChamber. There are no finer roles: any staff user can
+everywhere else in WakeelGarh. There are no finer roles: any staff user can
 add, edit and close any case.
 
 The detail page has marked places for Member 4 (linked legal sections) and
@@ -162,18 +162,14 @@ prints each case with its class name (`CriminalCase`, `CivilCase`,
 
 ```bash
 uv run python manage.py migrate                 # creates the cases table
-uv run python manage.py seed_clients            # (once) sample clients
-uv run python manage.py seed_advocates          # (once) sample advocates
-uv run python manage.py seed_cases              # fictional sample cases (safe to repeat)
 uv run python manage.py show_case_summaries     # OOP demo
 uv run python manage.py test cases              # Member 3 tests
 uv run python manage.py test                    # all tests
 uv run ruff check .
 ```
 
-`seed_cases` uses the existing sample clients/advocates (falling back to any
-existing record), creates cases numbered `DEMO-…`, and never changes cases
-that already exist.
+The demo `seed_cases` command was removed in the WakeelGarh upgrade; cases are
+created from real clients and lawyers only.
 
 Migration created: `cases/migrations/0001_initial.py` (creates `CaseFile` only).
 

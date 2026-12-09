@@ -123,11 +123,6 @@ use the friendlier words `add/` and `edit/`.
 
 ## 7. Sample data
 
-```bash
-uv run python manage.py seed_clients
-uv run python manage.py seed_advocates
-```
-
-Both commands create a handful of entirely fictional records (emails use the
-reserved `example.com` domain) and can be run repeatedly without creating
-duplicates.
+The original `seed_clients` / `seed_advocates` demo commands were removed in the
+WakeelGarh upgrade. Clients and lawyers now register themselves (see
+docs/setup-guide.md); no fictional records are created.

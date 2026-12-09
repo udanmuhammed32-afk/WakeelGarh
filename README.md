@@ -1,11 +1,14 @@
-# LexChamber
+# WakeelGarh
 
-**LexChamber** is a web-based Law Chamber Management System for a Pakistani law
-chamber, built with Django as a university semester project.
+**WakeelGarh** is a legal services, lawyer hiring and case management platform
+for Pakistan, built with Django as a university semester project. Clients
+register, describe their legal matter, find **verified** lawyers and book
+consultations without double-booking; lawyers manage availability, requests and
+cases; the Super Admin verifies lawyers and oversees the platform.
 
 It helps chamber staff manage clients, advocates, legal cases, Pakistani legal
 Acts and Sections, the sections linked to each case, and court hearing
-schedules. LexChamber provides legal *reference information* only — it does not
+schedules. WakeelGarh provides legal *reference information* only — it does not
 give legal advice or decide which section applies to a case.
 
 More detail: [docs/project-overview.md](docs/project-overview.md) ·
@@ -29,12 +32,24 @@ More detail: [docs/project-overview.md](docs/project-overview.md) ·
 | Court Diary calendar, hearing outcome, case priority, case timeline | ✅ Done | Upgrade |
 | Case documents, internal notes, tasks/reminders, court directory, activity log | ✅ Done | Upgrade |
 | Multi-role login: Admin, Advocate portal, Client portal | ✅ Done | Upgrade |
+| Client & lawyer self-registration, lawyer verification | ✅ Done | WakeelGarh |
+| Legal requirements with reference numbers and documents | ✅ Done | WakeelGarh |
+| Lawyer directory, availability, booking with conflict prevention | ✅ Done | WakeelGarh |
+| Stored notifications (polling bell), client ↔ lawyer messages | ✅ Done | WakeelGarh |
+| Landing page, light/dark theme switch | ✅ Done | WakeelGarh |
 
 Details: [docs/ui-redesign.md](docs/ui-redesign.md),
 [docs/new-features.md](docs/new-features.md),
 [docs/database-updates.md](docs/database-updates.md),
 [docs/testing.md](docs/testing.md),
 [docs/user-roles.md](docs/user-roles.md).
+Platform: [docs/wakeelgarh-architecture.md](docs/wakeelgarh-architecture.md),
+[docs/setup-guide.md](docs/setup-guide.md),
+[docs/booking-workflow.md](docs/booking-workflow.md),
+[docs/notification-system.md](docs/notification-system.md),
+[docs/database-relationships.md](docs/database-relationships.md),
+[docs/user-guide.md](docs/user-guide.md),
+[docs/testing-report.md](docs/testing-report.md).
 
 ## Technology Stack
 
@@ -103,25 +118,23 @@ uv run python manage.py createsuperuser
 ```
 
 Enter a username, an optional email and a strong password. A superuser is
-automatically a **staff** user, so it can log in to LexChamber.
+automatically a **staff** user, so it can log in to WakeelGarh.
 No default username or password exists — each person creates their own.
 
 To create additional staff accounts later: log in at
 http://127.0.0.1:8000/admin/ → **Users** → **Add user**, then tick
 **Staff status** and save. Users without *Staff status* cannot log in.
 
-### 7. (Optional) Load sample data
+### 7. Load the legal reference library (recommended)
 
 ```bash
-uv run python manage.py seed_clients
-uv run python manage.py seed_advocates
-uv run python manage.py seed_cases
 uv run python manage.py load_legal_sections
 ```
 
-These add a few **fictional** clients, advocates and cases, plus
-**verified** Pakistani legal acts and sections (taken from the official Pakistan Code) for demonstrations. Running
-them again does not create duplicates.
+This adds a small set of **verified** Pakistani Acts and sections taken from
+the official Pakistan Code. No fictional clients, lawyers, cases or bookings
+are created — WakeelGarh starts empty and every record comes from real
+registrations.
 
 ### 8. Start the server
 

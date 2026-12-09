@@ -4,24 +4,25 @@
 
 {% block layout %}
 <div class="lex-login-shell">
-  <section class="lex-login-brand" aria-label="About LexChamber">
+  {% include "partials/theme_toggle.html" with extra_class="lex-theme-float dropup" %}
+  <section class="lex-login-brand" aria-label="About WakeelGarh">
     <div class="d-flex align-items-center gap-3 position-relative">
-      <span class="lex-brand-mark" aria-hidden="true">&sect;</span>
+      <span class="lex-brand-mark" aria-hidden="true">{% include "partials/logo_mark.html" %}</span>
       <span>
-        <span class="lex-brand-name">LexChamber</span>
-        <span class="lex-brand-sub">Chamber Management</span>
+        <span class="lex-brand-name">WakeelGarh</span>
+        <span class="lex-brand-sub">Legal Services Platform</span>
       </span>
     </div>
 
     <div class="position-relative">
-      <p class="lex-eyebrow mb-2">Pakistani Law Chamber Management System</p>
-      <h2 class="lex-serif fw-bold">Every client, case and hearing &mdash; in one orderly chamber.</h2>
+      <p class="lex-eyebrow mb-2">Pakistan's legal services platform</p>
+      <h2 class="lex-serif fw-bold">Find the right lawyer. Book with confidence. Track every step.</h2>
       <div class="lex-gold-rule"></div>
       <ul class="lex-login-features">
-        <li><i class="bi bi-briefcase" aria-hidden="true"></i> Case files, priorities and timelines</li>
-        <li><i class="bi bi-calendar3" aria-hidden="true"></i> Court diary with advocate conflict checks</li>
-        <li><i class="bi bi-journal-bookmark" aria-hidden="true"></i> Verified Acts and Sections for reference</li>
-        <li><i class="bi bi-folder2-open" aria-hidden="true"></i> Private case documents and internal notes</li>
+        <li><i class="bi bi-patch-check" aria-hidden="true"></i> Verified lawyers only</li>
+        <li><i class="bi bi-calendar-check" aria-hidden="true"></i> Conflict-free appointment booking</li>
+        <li><i class="bi bi-chat-left-text" aria-hidden="true"></i> Private messages with your lawyer</li>
+        <li><i class="bi bi-briefcase" aria-hidden="true"></i> Case tracking, hearings and shared documents</li>
       </ul>
     </div>
 
@@ -34,9 +35,9 @@
     <div class="card lex-card lex-login-card">
       <div class="card-body p-4 p-md-5">
         <div class="text-center mb-4">
-          <div class="lex-login-mark" aria-hidden="true">&sect;</div>
-          <h1 class="h3 mb-1 lex-heading">LexChamber</h1>
-          <p class="text-muted mb-0">Sign in to the chamber workspace</p>
+          <div class="lex-login-mark" aria-hidden="true">{% include "partials/logo_mark.html" %}</div>
+          <h1 class="h3 mb-1 lex-heading">WakeelGarh</h1>
+          <p class="text-muted mb-0">Sign in to your account</p>
         </div>
 
         {% if form.non_field_errors %}
@@ -73,8 +74,14 @@
           </button>
         </form>
 
-        <p class="text-center text-muted small mt-4 mb-0">
-          <i class="bi bi-shield-lock" aria-hidden="true"></i> Authorised chamber staff only.
+        <div class="text-center small mt-4">
+          <div class="text-muted mb-1">New to WakeelGarh?</div>
+          <a href="{% url 'accounts:register_client' %}">Register as a client</a> &middot;
+          <a href="{% url 'accounts:register_lawyer' %}">Join as a lawyer</a>
+        </div>
+        <p class="text-center small mt-3 mb-0">
+          <a href="{% url 'dashboard:home' %}"><i class="bi bi-arrow-left"></i> Home</a> &middot;
+          <a href="{% url 'lawyers:directory' %}">Find a lawyer</a>
         </p>
       </div>
     </div>

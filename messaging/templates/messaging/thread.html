@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Messages · {{ other_name }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Conversation</div>
+    <h1 class="h3 mb-1 lex-heading">{{ other_name }}</h1>
+    <p class="text-muted mb-0">Visible only to you and {{ other_name }}. Do not share passwords or payment details.</p>
+  </div>
+  <a href="{% url 'messaging:inbox' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> All messages</a>
+</div>
+<div class="card lex-card mb-3">
+  <div class="card-body lex-thread">
+    {% for m in thread %}
+      <div class="lex-bubble {% if m.sender_id == user.pk %}lex-bubble-mine{% endif %}"{% if forloop.last %} id="latest"{% endif %}>
+        <div class="small fw-semibold">{% if m.sender_id == user.pk %}You{% else %}{{ other_name }}{% endif %}</div>
+        <div>{{ m.body|linebreaksbr }}</div>
+        <div class="small text-muted">{{ m.created_at|date:"d M, h:i A" }}{% if m.sender_id == user.pk and m.read_at %} · Read{% endif %}</div>
+      </div>
+    {% empty %}
+      <p class="text-muted mb-0">No messages yet. Say hello.</p>
+    {% endfor %}
+  </div>
+</div>
+{% if can_send %}
+<form method="post" class="card lex-card"><div class="card-body">
+  {% csrf_token %}
+  {% if form.body.errors %}<div class="text-danger small mb-1">{{ form.body.errors|join:" " }}</div>{% endif %}
+  {{ form.body }}
+  <div class="text-end mt-2"><button type="submit" class="btn lex-btn-primary"><i class="bi bi-send"></i> Send</button></div>
+</div></form>
+{% else %}
+<div class="alert alert-secondary">This conversation is closed because there is no active engagement.</div>
+{% endif %}
+{% endblock %}

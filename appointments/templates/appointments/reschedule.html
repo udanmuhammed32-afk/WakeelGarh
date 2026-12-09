@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Reschedule Appointment{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Reschedule</div>
+    <h1 class="h3 mb-1 lex-heading">Propose another time</h1>
+    <p class="text-muted mb-0">Current: {{ appointment.date|date:"D d M Y" }}, {{ appointment.start_time|time:"h:i A" }} – {{ appointment.end_time|time:"h:i A" }} with {{ appointment.advocate.name }}. It stays reserved until the new time is accepted.</p>
+  </div>
+  <a href="{% url 'appointments:detail' appointment.pk %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="row g-4">
+  <div class="col-12 col-xl-7">
+    <div class="card lex-card lex-form-card"><div class="card-body">
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <form method="post" novalidate data-wg-booking-form>
+        {% csrf_token %}
+        <div class="row">
+          {% for field in form %}<div class="{% if field.name == 'note' %}col-12{% else %}col-md-4{% endif %}">{% include "partials/form_field.html" %}</div>{% endfor %}
+        </div>
+        <div class="lex-form-actions"><button type="submit" class="btn lex-btn-primary">Send Reschedule Request</button></div>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card lex-card"><div class="card-header lex-card-header"><h2 class="h5 mb-0">Available Slots</h2></div><div class="card-body">{% include "appointments/_slots.html" %}</div></div>
+  </div>
+</div>
+{% endblock %}

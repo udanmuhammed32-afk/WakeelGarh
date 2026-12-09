@@ -1,0 +1,104 @@
+{% extends "public_base.html" %}
+
+{% block title %}WakeelGarh — Find Verified Lawyers in Pakistan{% endblock %}
+
+{% block content %}
+<section class="lex-hero py-5">
+  <div class="container py-lg-4">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <div class="text-gold fw-semibold mb-2 small text-uppercase" style="letter-spacing:.08em">Legal Services Platform</div>
+        <h1 class="display-5 mb-3">Find a verified lawyer and book a consultation — without the runaround.</h1>
+        <p class="lead mb-4">Describe your legal matter, choose a lawyer whose bar registration has been checked, and pick a free time from their real schedule. Then track your case in one place.</p>
+        <form class="lex-hero-search" method="get" action="{% url 'lawyers:directory' %}" role="search">
+          <div class="row g-2">
+            <div class="col-md-5"><input type="search" name="q" class="form-control" placeholder="Lawyer name or keyword" aria-label="Lawyer name or keyword"></div>
+            <div class="col-md-4">
+              <select name="specialization" class="form-select" aria-label="Specialization">
+                <option value="">Any specialization</option>
+                {% for value, label in specializations %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-3"><input type="text" name="city" class="form-control" placeholder="City" aria-label="City"></div>
+            <div class="col-12 d-grid d-md-flex justify-content-md-end"><button type="submit" class="btn lex-btn-gold"><i class="bi bi-search"></i> Search Lawyers</button></div>
+          </div>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <div class="row g-3 text-center">
+          <div class="col-4 lex-hero-stat"><strong>{{ stats.verified_lawyers }}</strong>Verified lawyers</div>
+          <div class="col-4 lex-hero-stat"><strong>{{ stats.cities }}</strong>Cities</div>
+          <div class="col-4 lex-hero-stat"><strong>{{ stats.specializations }}</strong>Practice areas</div>
+        </div>
+        <p class="small mt-3 mb-0 text-center" style="color:rgba(255,255,255,.7)">Live figures from registered, verified lawyers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lex-section" id="specializations">
+  <div class="container">
+    <h2 class="h3 lex-heading mb-1">Legal specializations</h2>
+    <p class="text-muted mb-4">Start with the area of law that matches your matter.</p>
+    <div class="row g-3">
+      {% for value, label, icon in specialization_cards %}
+      <div class="col-6 col-md-4 col-xl-3"><a class="lex-spec-card" href="{% url 'lawyers:directory' %}?specialization={{ value|urlencode }}"><i class="bi {{ icon }} fs-4 text-gold"></i><span class="fw-semibold">{{ label }}</span></a></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lex-section lex-section-alt" id="how-it-works">
+  <div class="container">
+    <h2 class="h3 lex-heading mb-4">How it works</h2>
+    <div class="row g-4">
+      {% for title, text, icon in steps %}
+      <div class="col-md-6 col-xl-3"><div class="card lex-card h-100"><div class="card-body">
+        <div class="lex-stat-icon mb-3"><i class="bi {{ icon }}"></i></div>
+        <div class="small text-gold fw-semibold">Step {{ forloop.counter }}</div>
+        <h3 class="h6 lex-heading">{{ title }}</h3><p class="small text-muted mb-0">{{ text }}</p>
+      </div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lex-section" id="featured-lawyers">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div><h2 class="h3 lex-heading mb-1">Verified lawyers</h2><p class="text-muted mb-0">Lawyers whose registration has been checked by the WakeelGarh team.</p></div>
+      <a href="{% url 'lawyers:directory' %}" class="btn lex-btn-outline">Browse all</a>
+    </div>
+    {% if featured_lawyers %}
+    <div class="row g-3">
+      {% for lawyer in featured_lawyers %}<div class="col-md-6 col-xl-4">{% include "lawyers/_lawyer_card.html" %}</div>{% endfor %}
+    </div>
+    {% else %}
+    <div class="lex-empty-state"><i class="bi bi-person-badge"></i><p class="mb-2"><strong>Lawyers are joining WakeelGarh.</strong> No verified lawyer profiles are listed yet.</p><a href="{% url 'accounts:register_lawyer' %}" class="btn btn-sm lex-btn-gold">Are you a lawyer? Join now</a></div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="lex-section lex-section-alt" id="why">
+  <div class="container">
+    <h2 class="h3 lex-heading mb-4">Why WakeelGarh</h2>
+    <div class="row g-4">
+      {% for title, text, icon in reasons %}
+      <div class="col-md-6 col-xl-3"><div class="d-flex gap-3"><i class="bi {{ icon }} fs-3 text-gold"></i><div><h3 class="h6 lex-heading">{{ title }}</h3><p class="small text-muted mb-0">{{ text }}</p></div></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="lex-section">
+  <div class="container text-center">
+    <h2 class="h3 lex-heading">Ready to get started?</h2>
+    <p class="text-muted">Create a free account as a client, or apply to join as a lawyer.</p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a href="{% url 'accounts:register_client' %}" class="btn lex-btn-primary btn-lg"><i class="bi bi-person-plus"></i> Register as Client</a>
+      <a href="{% url 'accounts:register_lawyer' %}" class="btn lex-btn-gold btn-lg"><i class="bi bi-person-badge"></i> Join as Lawyer</a>
+      <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">Login</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

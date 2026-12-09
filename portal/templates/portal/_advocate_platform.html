@@ -1,0 +1,69 @@
+{# WakeelGarh lawyer overview: verification, profile, consultations, today's agenda. #}
+{% load lex_ui %}
+{% if advocate.verification_status == "Pending" %}
+<div class="alert alert-warning mb-4" data-section="verification"><i class="bi bi-hourglass-split"></i> <strong>Pending verification.</strong> The Super Admin is reviewing your bar registration. You will not appear in the lawyer directory or receive bookings until you are verified.</div>
+{% elif advocate.verification_status == "Rejected" %}
+<div class="alert alert-danger mb-4" data-section="verification"><i class="bi bi-x-octagon"></i> <strong>Verification was not approved.</strong>{% if advocate.verification_note %} Note from the Super Admin: “{{ advocate.verification_note }}”{% endif %} <a href="{% url 'lawyers:edit_profile' %}" class="alert-link">Update your profile</a> to submit it again.</div>
+{% elif not advocate.accepting_appointments %}
+<div class="alert alert-secondary mb-4" data-section="verification"><i class="bi bi-pause-circle"></i> You are verified but currently <strong>not accepting new appointments</strong>. <a href="{% url 'lawyers:availability' %}" class="alert-link">Change this</a>.</div>
+{% endif %}
+
+{% if profile_completion < 100 %}
+<div class="alert alert-light border d-flex flex-wrap align-items-center gap-3 mb-4">
+  <div class="flex-grow-1"><strong>Profile {{ profile_completion }}% complete.</strong> A complete profile helps clients choose you.
+    <div class="lex-progress mt-2"><span style="width: {{ profile_completion }}%"></span></div></div>
+  <a href="{% url 'lawyers:edit_profile' %}" class="btn btn-sm lex-btn-outline">Edit profile</a>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-gold h-100" data-metric="appointment_requests"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-inbox"></i></div><div><div class="lex-stat-title">New Requests</div><div class="lex-stat-value">{{ appointment_counts.pending }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-navy h-100" data-metric="upcoming_consultations"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-calendar-check"></i></div><div><div class="lex-stat-title">Upcoming Consultations</div><div class="lex-stat-value">{{ appointment_counts.upcoming }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-slate h-100" data-metric="completed_consultations"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-check2-all"></i></div><div><div class="lex-stat-title">Completed</div><div class="lex-stat-value">{{ appointment_counts.completed }}</div></div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-navy h-100" data-metric="unread_messages"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-chat-left-text"></i></div><div><div class="lex-stat-title">Unread Messages</div><div class="lex-stat-value">{{ unread_messages }}</div></div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-12 col-xl-7">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-inbox"></i> Appointment Requests</h2>
+        <a href="{% url 'appointments:list' %}?tab=requests" class="lex-link-more">View all</a>
+      </div>
+      {% if pending_appointments or reschedule_requests %}
+      <ul class="lex-list">
+        {% for a in pending_appointments %}
+        <li><div class="lex-list-icon"><i class="bi bi-calendar-plus"></i></div>
+          <div class="flex-grow-1 min-w-0"><a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.client.name }}</a>
+            <div class="lex-list-meta">{{ a.date|date:"D d M" }}, {{ a.start_time|time:"h:i A" }} · {% if a.requirement %}{{ a.requirement.category }}{% else %}General consultation{% endif %}</div></div>
+          <a href="{% url 'appointments:detail' a.pk %}" class="btn btn-sm lex-btn-outline">Respond</a></li>
+        {% endfor %}
+        {% for a in reschedule_requests %}
+        <li><div class="lex-list-icon"><i class="bi bi-calendar2-week"></i></div>
+          <div class="flex-grow-1 min-w-0"><a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.client.name }} asks to reschedule</a>
+            <div class="lex-list-meta">Proposed {{ a.proposed_date|date:"D d M" }}, {{ a.proposed_start|time:"h:i A" }}</div></div>
+          <a href="{% url 'appointments:detail' a.pk %}" class="btn btn-sm lex-btn-outline">Review</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>No requests waiting for you.</strong></div>{% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card lex-card h-100">
+      <div class="card-header lex-card-header d-flex justify-content-between align-items-center">
+        <h2 class="h5 mb-0"><i class="bi bi-calendar-day"></i> Today</h2>
+        <a href="{% url 'appointments:schedule' %}" class="lex-link-more">Full schedule</a>
+      </div>
+      {% if todays_appointments or todays_hearings %}
+      <ul class="lex-list">
+        {% for a in todays_appointments %}
+        <li><span class="lex-badge lex-badge-filed">Consultation</span><div class="min-w-0"><a class="lex-list-title" href="{% url 'appointments:detail' a.pk %}">{{ a.start_time|time:"h:i A" }} · {{ a.client.name }}</a></div></li>
+        {% endfor %}
+        {% for h in todays_hearings %}
+        <li><span class="lex-badge lex-badge-hearing">Court hearing</span><div class="min-w-0"><a class="lex-list-title" href="{% url 'portal:advocate_case' h.case.pk %}">{{ h.start_time|time:"h:i A" }} · {{ h.case.case_number }}</a><div class="lex-list-meta">{{ h.courtroom }}</div></div></li>
+        {% endfor %}
+      </ul>
+      {% else %}<div class="lex-empty-state lex-empty-compact"><strong>Nothing scheduled today.</strong></div>{% endif %}
+    </div>
+  </div>
+</div>

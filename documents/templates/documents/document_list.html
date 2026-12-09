@@ -51,7 +51,7 @@
                 </div>
               </td>
               <td><span class="lex-chip">{{ doc.category }}</span></td>
-              <td class="text-nowrap"><a href="{% url 'cases:detail' doc.case_id %}">{{ doc.case.case_number }}</a></td>
+              <td class="text-nowrap">{% if doc.case_id %}<a href="{% url 'cases:detail' doc.case_id %}">{{ doc.case.case_number }}</a>{% else %}<a href="{% url 'requirements:detail' doc.requirement_id %}">{{ doc.requirement.reference }}</a> <span class="text-muted small">(requirement)</span>{% endif %}</td>
               <td class="text-nowrap">{{ doc.uploaded_at|date:"d M Y" }}</td>
               <td>{{ doc.uploaded_by.get_username|default:"—" }}</td>
               <td class="text-end text-nowrap">

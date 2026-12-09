@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% load lex_ui %}
+
+{% block title %}Appointment{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Consultation Appointment</div>
+    <h1 class="h3 mb-1 lex-heading">{{ appointment.date|date:"l, d F Y" }}</h1>
+    <p class="text-muted mb-0">{{ appointment.start_time|time:"h:i A" }} – {{ appointment.end_time|time:"h:i A" }} (PKT) · {{ appointment.client.name }} with {{ appointment.advocate.name }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="{{ appointment.status|status_badge }}">{{ appointment.get_status_display }}</span>
+    <a href="{% url 'appointments:list' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Appointments</a>
+  </div>
+</div>
+
+{% if appointment.has_proposal %}
+<div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2">
+  <div><i class="bi bi-calendar2-week"></i> <strong>Reschedule requested by the {{ appointment.get_reschedule_requested_by_display|lower }}:</strong>
+    {{ appointment.proposed_date|date:"D d M Y" }}, {{ appointment.proposed_start|time:"h:i A" }} – {{ appointment.proposed_end|time:"h:i A" }}.
+    {% if appointment.reschedule_note %}<span class="d-block small">“{{ appointment.reschedule_note }}”</span>{% endif %}
+    <span class="d-block small">The original time stays reserved until the new time is accepted.</span></div>
+  {% if can_answer_proposal %}
+  <form method="post" action="{% url 'appointments:respond' appointment.pk %}" class="d-flex gap-2">
+    {% csrf_token %}
+    <button type="submit" name="answer" value="accept" class="btn btn-sm btn-success">Accept new time</button>
+    <button type="submit" name="answer" value="decline" class="btn btn-sm btn-outline-danger">Decline</button>
+  </form>
+  {% else %}<span class="small text-muted">Waiting for the other party.</span>{% endif %}
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-12 col-xl-8">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-info-circle"></i> Details</h2></div>
+      <div class="card-body">
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-4">Meeting</dt><dd class="col-sm-8">{{ appointment.get_meeting_mode_display }}</dd>
+          <dt class="col-sm-4">Venue / details</dt><dd class="col-sm-8">{{ appointment.venue|default:"To be confirmed" }}</dd>
+          <dt class="col-sm-4">Client's message</dt><dd class="col-sm-8">{{ appointment.message|default:"—"|linebreaksbr }}</dd>
+          <dt class="col-sm-4">Legal requirement</dt><dd class="col-sm-8">{% if appointment.requirement %}<a href="{% url 'requirements:detail' appointment.requirement.pk %}">{{ appointment.requirement.reference }} — {{ appointment.requirement.title }}</a> <span class="small text-muted">({{ appointment.requirement.category }})</span>{% else %}General consultation{% endif %}</dd>
+          {% if appointment.status == "Pending" and appointment.expires_at %}<dt class="col-sm-4">Response due by</dt><dd class="col-sm-8">{{ appointment.expires_at|date:"d M Y, h:i A" }}</dd>{% endif %}
+          {% if appointment.response_note %}<dt class="col-sm-4">Lawyer's note</dt><dd class="col-sm-8">{{ appointment.response_note }}</dd>{% endif %}
+          {% if appointment.cancellation_reason %}<dt class="col-sm-4">Cancellation reason</dt><dd class="col-sm-8">{{ appointment.cancellation_reason }}</dd>{% endif %}
+          <dt class="col-sm-4">Requested on</dt><dd class="col-sm-8 mb-0">{{ appointment.created_at|date:"d M Y, h:i A" }}</dd>
+        </dl>
+      </div>
+    </div>
+
+    {% if appointment.requirement and is_lawyer %}
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-file-earmark-text"></i> Client's Case Description</h2></div>
+      <div class="card-body small">{{ appointment.requirement.description|linebreaksbr }}</div>
+    </div>
+    {% endif %}
+
+    {% if appointment.case %}
+    <div class="card lex-card mb-4">
+      <div class="card-body d-flex justify-content-between align-items-center">
+        <div><i class="bi bi-briefcase"></i> Linked case <strong>{{ appointment.case.case_number }}</strong> — {{ appointment.case.title }}</div>
+        {% if is_lawyer %}<a href="{% url 'portal:advocate_case' appointment.case.pk %}" class="btn btn-sm lex-btn-outline">Open case</a>
+        {% elif is_client %}<a href="{% url 'portal:client_case' appointment.case.pk %}" class="btn btn-sm lex-btn-outline">Track case</a>
+        {% elif role == "admin" %}<a href="{% url 'cases:detail' appointment.case.pk %}" class="btn btn-sm lex-btn-outline">Open case</a>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="col-12 col-xl-4">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-people"></i> Parties</h2></div>
+      <div class="card-body small">
+        <div class="mb-2"><div class="text-muted">Client</div><strong>{{ appointment.client.name }}</strong>
+          {% if show_contact and not is_client %}<div><i class="bi bi-telephone"></i> {{ appointment.client.phone }}</div>{% if appointment.client.email %}<div><i class="bi bi-envelope"></i> {{ appointment.client.email }}</div>{% endif %}{% endif %}
+        </div>
+        <div><div class="text-muted">Lawyer</div><strong>{{ appointment.advocate.name }}</strong> <span class="text-muted">· {{ appointment.advocate.specialization }}</span>
+          {% if show_contact and not is_lawyer %}<div><i class="bi bi-telephone"></i> {{ appointment.advocate.phone }}</div>{% endif %}
+        </div>
+        {% if not show_contact %}<p class="text-muted mt-2 mb-0">Contact details are shared once the appointment is confirmed.</p>{% endif %}
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-lightning"></i> Actions</h2></div>
+      <div class="card-body d-grid gap-2">
+        {% if can_respond %}
+          <form method="post" action="{% url 'appointments:accept' appointment.pk %}">
+            {% csrf_token %}
+            <input type="text" name="note" maxlength="300" class="form-control form-control-sm mb-2" placeholder="Optional note to the client">
+            <button type="submit" class="btn btn-success w-100"><i class="bi bi-check2-circle"></i> Accept Request</button>
+          </form>
+          <form method="post" action="{% url 'appointments:reject' appointment.pk %}">
+            {% csrf_token %}
+            <input type="text" name="reason" maxlength="300" required class="form-control form-control-sm mb-2" placeholder="Reason for rejecting (required)">
+            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-x-circle"></i> Reject Request</button>
+          </form>
+        {% endif %}
+        {% if can_reschedule %}<a href="{% url 'appointments:reschedule' appointment.pk %}" class="btn lex-btn-outline"><i class="bi bi-calendar2-week"></i> {% if is_lawyer %}Propose Another Time{% else %}Request Reschedule{% endif %}</a>{% endif %}
+        {% if can_complete %}
+          <form method="post" action="{% url 'appointments:complete' appointment.pk %}">{% csrf_token %}<button type="submit" class="btn lex-btn-primary w-100"><i class="bi bi-check2-all"></i> Mark Completed</button></form>
+        {% endif %}
+        {% if can_open_case %}<a href="{% url 'appointments:open_case' appointment.pk %}" class="btn lex-btn-gold"><i class="bi bi-folder-plus"></i> Open / Link Case File</a>{% endif %}
+        {% if can_message %}<a href="{% url 'messaging:start' appointment.pk %}" class="btn btn-outline-secondary"><i class="bi bi-chat-left-text"></i> {% if is_client %}Contact My Lawyer{% else %}Message Client{% endif %}</a>{% endif %}
+        {% if can_cancel %}
+          <form method="post" action="{% url 'appointments:cancel' appointment.pk %}" data-confirm="Cancel this appointment? The time will be released." data-confirm-button="Cancel appointment">
+            {% csrf_token %}
+            <input type="text" name="reason" maxlength="300" {% if role == "admin" and not party %}required{% endif %} class="form-control form-control-sm mb-2" placeholder="Reason{% if role == 'admin' and not party %} (required){% else %} (optional){% endif %}">
+            <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-calendar-x"></i> Cancel Appointment</button>
+          </form>
+        {% endif %}
+        {% if not can_respond and not can_reschedule and not can_complete and not can_open_case and not can_message and not can_cancel %}
+          <p class="text-muted small mb-0">No actions available.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

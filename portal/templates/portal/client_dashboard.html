@@ -8,16 +8,23 @@
   <div class="position-relative">
     <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
     <h1 class="h3 mb-1 lex-heading">Welcome, {{ client_record.name }}</h1>
-    <p class="text-muted mb-0">Client Dashboard &mdash; your cases with the chamber</p>
+    <p class="text-muted mb-0">Client Dashboard &mdash; find a lawyer, book consultations and track your cases</p>
   </div>
-  <div class="lex-quick-actions">
-    <a href="{% url 'accounts:password_change' %}" class="btn btn-sm"><i class="bi bi-key"></i> Change Password</a>
+  <div class="lex-quick-actions" data-section="quick-actions">
+    <a href="{% url 'lawyers:directory' %}" class="btn btn-sm"><i class="bi bi-search"></i> Find a Lawyer</a>
+    <a href="{% url 'requirements:create' %}" class="btn btn-sm"><i class="bi bi-file-earmark-plus"></i> Submit Requirement</a>
+    <a href="{% url 'lawyers:saved' %}" class="btn btn-sm"><i class="bi bi-calendar-plus"></i> Book Appointment</a>
+    <a href="#my-cases" class="btn btn-sm"><i class="bi bi-briefcase"></i> My Cases</a>
+    <a href="{% url 'appointments:list' %}" class="btn btn-sm"><i class="bi bi-calendar-check"></i> My Appointments</a>
+    <a href="{% url 'messaging:inbox' %}" class="btn btn-sm"><i class="bi bi-chat-left-text"></i> Contact Lawyer{% if unread_messages %} <span class="badge text-bg-danger">{{ unread_messages }}</span>{% endif %}</a>
   </div>
 </section>
 
+{% include "portal/_client_platform.html" %}
+
 <div class="row g-4">
   <div class="col-12 col-xl-8">
-    <div class="card lex-card mb-4">
+    <div class="card lex-card mb-4" id="my-cases">
       <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-briefcase"></i> My Cases</h2></div>
       {% if cases %}
       <div class="table-responsive">

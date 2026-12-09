@@ -80,6 +80,7 @@ class UnauthenticatedTests(PortalTestCase):
             reverse("portal:client_document", args=[self.doc_a_shared.pk]),
             reverse("accounts:home"),
         ] + staff_urls(self.case_a, self.doc_a_shared)
+        urls.remove(reverse("dashboard:home"))  # "/" is the public landing page
         for url in urls:
             with self.subTest(url=url):
                 response = self.client.get(url)
@@ -99,7 +100,7 @@ class AdminRoleTests(PortalTestCase):
 
     def test_admin_dashboard_is_unchanged_and_has_user_accounts_link(self):
         response = self.client.get(reverse("dashboard:home"))
-        self.assertContains(response, "Welcome to LexChamber")
+        self.assertContains(response, "Welcome to WakeelGarh")
         self.assertContains(response, 'class="card lex-card lex-stat-card', count=4)
         self.assertContains(response, reverse("accounts:users"))
 

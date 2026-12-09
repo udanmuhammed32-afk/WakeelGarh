@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Submit Legal Requirement{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-9">
+    <div class="lex-eyebrow">Legal Requirement</div>
+    <h1 class="h3 mb-1 lex-heading">Describe the help you need</h1>
+    <p class="lex-required-note mb-4"><i class="bi bi-info-circle"></i> This helps lawyers understand your matter before a consultation. WakeelGarh does not give legal advice. Fields marked <span class="text-danger">*</span> are required.</p>
+    <div class="card lex-card lex-form-card">
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name in 'category city meeting_type budget preferred_date preferred_time' %}col-md-6{% else %}col-12{% endif %}">{% include "partials/form_field.html" %}</div>
+            {% endfor %}
+          </div>
+          <div class="lex-form-actions">
+            <a href="{% url 'requirements:list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary"><i class="bi bi-send"></i> Submit Requirement</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

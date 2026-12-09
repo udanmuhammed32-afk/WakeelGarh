@@ -40,7 +40,19 @@
       {% endif %}
     </div>
 
-    <div class="card lex-card mb-4">
+    <div class="card lex-card mb-4" id="status">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-arrow-left-right"></i> Update Case Status</h2></div>
+      <div class="card-body">
+        <form method="post" action="{% url 'portal:advocate_case_status' case.pk %}" class="row g-2">
+          {% csrf_token %}
+          <div class="col-md-4">{{ status_form.status }}</div>
+          <div class="col-md-8">{{ status_form.message }}</div>
+          <div class="col-12 d-flex justify-content-between align-items-center"><span class="small text-muted">The client is notified and sees this update in their portal.</span><button type="submit" class="btn btn-sm lex-btn-primary">Save &amp; Notify Client</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4" id="documents">
       <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-folder2-open"></i> Documents</h2></div>
       {% if documents %}
         <ul class="lex-list">
@@ -49,7 +61,7 @@
             <div class="lex-list-icon"><i class="bi {{ doc.icon }}"></i></div>
             <div class="min-w-0 flex-grow-1">
               <div class="lex-list-title">{{ doc.title }}</div>
-              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }}</div>
+              <div class="lex-list-meta">{{ doc.category }} · {{ doc.extension }} · {{ doc.uploaded_at|date:"d M Y" }} · {{ doc.visibility_label }}</div>
             </div>
             <a href="{% url 'portal:advocate_document' doc.pk %}" class="btn btn-sm lex-btn-outline" download><i class="bi bi-download"></i> Download</a>
           </li>
@@ -58,6 +70,33 @@
       {% else %}
         <div class="lex-empty-state lex-empty-compact"><strong>No documents uploaded.</strong></div>
       {% endif %}
+      <div class="card-footer">
+        <form method="post" enctype="multipart/form-data" action="{% url 'portal:advocate_upload' case.pk %}" class="row g-2 align-items-end">
+          {% csrf_token %}
+          <div class="col-md-4"><label class="form-label small" for="{{ document_form.title.id_for_label }}">Title</label>{{ document_form.title }}</div>
+          <div class="col-md-3"><label class="form-label small" for="{{ document_form.category.id_for_label }}">Category</label>{{ document_form.category }}</div>
+          <div class="col-md-5"><label class="form-label small" for="{{ document_form.file.id_for_label }}">File (PDF, Word, image; max size applies)</label>{{ document_form.file }}</div>
+          <div class="col-md-7"><label class="form-label small" for="{{ document_form.remarks.id_for_label }}">Remarks</label>{{ document_form.remarks }}</div>
+          <div class="col-md-5"><div class="form-check">{{ document_form.shared_with_client }} <label class="form-check-label small" for="{{ document_form.shared_with_client.id_for_label }}">Share with the client (otherwise internal)</label></div>
+            <button type="submit" class="btn btn-sm lex-btn-outline mt-1"><i class="bi bi-upload"></i> Upload</button></div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card lex-card mb-4" id="notes">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-lock"></i> Internal Notes <span class="small text-muted fw-normal">— never shown to the client</span></h2></div>
+      {% if notes %}
+      <ul class="lex-list">
+        {% for note in notes %}<li><div class="min-w-0"><div>{{ note.body|linebreaksbr }}</div><div class="lex-list-meta">{{ note.author.get_username|default:"—" }} · {{ note.created_at|date:"d M Y, h:i A" }}</div></div></li>{% endfor %}
+      </ul>
+      {% endif %}
+      <div class="card-footer">
+        <form method="post" action="{% url 'portal:advocate_note' case.pk %}">
+          {% csrf_token %}
+          {{ note_form.body }}
+          <div class="text-end mt-2"><button type="submit" class="btn btn-sm lex-btn-outline">Add Note</button></div>
+        </form>
+      </div>
     </div>
 
     {% case_timeline case timeline %}
@@ -73,6 +112,13 @@
         <div class="small text-muted mt-1"><i class="bi bi-geo-alt"></i> {{ case.client.address }}</div>
       </div>
     </div>
+
+    {% if requirements %}
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-file-earmark-text"></i> Client Requirement</h2></div>
+      <ul class="lex-list">{% for r in requirements %}<li><a class="lex-list-title" href="{% url 'requirements:detail' r.pk %}">{{ r.reference }} — {{ r.title }}</a></li>{% endfor %}</ul>
+    </div>
+    {% endif %}
 
     <div class="card lex-card mb-4">
       <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-check2-square"></i> Open Tasks</h2></div>

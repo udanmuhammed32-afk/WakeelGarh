@@ -1,6 +1,6 @@
-# LexChamber — User Roles (Admin, Advocate, Client)
+# WakeelGarh — User Roles (Admin, Advocate, Client)
 
-LexChamber uses Django's built-in authentication. There is **one login page**
+WakeelGarh uses Django's built-in authentication. There is **one login page**
 (`/accounts/login/`) for everybody, and no second user system: every login is a
 normal Django `User`.
 
@@ -13,7 +13,7 @@ normal Django `User`.
 | **Client** | A client of the chamber | `accounts.UserProfile` with role *client*, linked to an existing `Client` record | `/portal/client/` |
 
 A user who is not staff and has no linked profile cannot log in (same
-message as before: "This account does not have staff access to LexChamber").
+message as before: "This account does not have staff access to WakeelGarh").
 If a linked Advocate/Client record is deleted, the link becomes empty and
 that login stops working.
 

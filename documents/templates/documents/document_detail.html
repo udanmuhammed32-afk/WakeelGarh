@@ -9,7 +9,7 @@
     <div>
       <div class="lex-eyebrow">{{ document.category }}</div>
       <h1 class="h3 mb-1 lex-heading">{{ document.title }}</h1>
-      <p class="text-muted mb-0">Case <a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }}</a></p>
+      <p class="text-muted mb-0">{% if document.case_id %}Case <a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }}</a>{% else %}Legal requirement <a href="{% url 'requirements:detail' document.requirement_id %}">{{ document.requirement.reference }}</a>{% endif %}</p>
     </div>
   </div>
   <div class="d-flex flex-wrap gap-2">
@@ -24,7 +24,8 @@
     <dl class="row lex-dl mb-0">
       <dt class="col-sm-4">Title</dt><dd class="col-sm-8">{{ document.title }}</dd>
       <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ document.category }}</dd>
-      <dt class="col-sm-4">Case</dt><dd class="col-sm-8"><a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }} — {{ document.case.title }}</a></dd>
+      {% if document.case_id %}<dt class="col-sm-4">Case</dt><dd class="col-sm-8"><a href="{% url 'cases:detail' document.case_id %}">{{ document.case.case_number }} — {{ document.case.title }}</a></dd>{% endif %}
+      {% if document.requirement_id %}<dt class="col-sm-4">Legal Requirement</dt><dd class="col-sm-8"><a href="{% url 'requirements:detail' document.requirement_id %}">{{ document.requirement.reference }} — {{ document.requirement.title }}</a></dd>{% endif %}
       <dt class="col-sm-4">File</dt><dd class="col-sm-8">{{ document.filename }} <span class="text-muted">({{ document.extension }}, {{ document.size_display }})</span></dd>
       <dt class="col-sm-4">Remarks</dt><dd class="col-sm-8">{{ document.remarks|default:"—" }}</dd>
       <dt class="col-sm-4">Client access</dt>

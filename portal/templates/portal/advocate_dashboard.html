@@ -8,13 +8,19 @@
   <div class="position-relative">
     <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
     <h1 class="h3 mb-1 lex-heading">Welcome, {{ advocate.name }}</h1>
-    <p class="text-muted mb-0">Advocate Dashboard &mdash; your assigned cases only</p>
+    <p class="text-muted mb-0">Lawyer Dashboard &mdash; consultations, court dates and your assigned cases</p>
   </div>
-  <div class="lex-quick-actions">
+  <div class="lex-quick-actions" data-section="quick-actions">
+    <a href="{% url 'appointments:list' %}" class="btn btn-sm"><i class="bi bi-calendar-check"></i> Appointments</a>
+    <a href="{% url 'appointments:schedule' %}" class="btn btn-sm"><i class="bi bi-calendar3"></i> Schedule</a>
+    <a href="{% url 'lawyers:availability' %}" class="btn btn-sm"><i class="bi bi-clock"></i> Availability</a>
     <a href="{% url 'portal:advocate_cases' %}" class="btn btn-sm"><i class="bi bi-briefcase"></i> All My Cases</a>
-    <a href="{% url 'accounts:password_change' %}" class="btn btn-sm"><i class="bi bi-key"></i> Change Password</a>
+    <a href="{% url 'messaging:inbox' %}" class="btn btn-sm"><i class="bi bi-chat-left-text"></i> Messages</a>
+    <a href="{% url 'lawyers:edit_profile' %}" class="btn btn-sm"><i class="bi bi-person-gear"></i> Profile</a>
   </div>
 </section>
+
+{% include "portal/_advocate_platform.html" %}
 
 <div class="row g-3 mb-4">
   <div class="col-6 col-xl-3"><div class="card lex-card lex-metric-card lex-tone-navy h-100" data-metric="active_cases"><div class="card-body d-flex align-items-center gap-3"><div class="lex-stat-icon"><i class="bi bi-briefcase"></i></div><div><div class="lex-stat-title">Active Cases</div><div class="lex-stat-value">{{ active_count }}</div></div></div></div></div>

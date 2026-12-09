@@ -1,0 +1,87 @@
+{% extends layout %}
+{% load lex_ui %}
+
+{% block title %}{{ lawyer.name }}{% endblock %}
+
+{% block content %}
+<div class="{% if layout == 'public_base.html' %}container py-4{% endif %}">
+<div class="card lex-card mb-4">
+  <div class="card-body p-4 d-flex flex-wrap gap-4 align-items-center">
+    {% if lawyer.photo %}
+      <img src="{% url 'lawyers:photo' lawyer.pk %}" alt="Photo of {{ lawyer.name }}" class="lex-lawyer-photo" style="width:6.5rem;height:6.5rem">
+    {% else %}
+      <span class="lex-avatar lex-lawyer-photo" style="width:6.5rem;height:6.5rem;font-size:2rem">{{ lawyer.name|initials }}</span>
+    {% endif %}
+    <div class="flex-grow-1">
+      <div class="lex-eyebrow">{{ lawyer.specialization|default:"General practice" }}</div>
+      <h1 class="h3 lex-heading mb-1">{{ lawyer.name }}</h1>
+      <div class="lex-verified mb-1"><i class="bi bi-patch-check-fill"></i> Verified by WakeelGarh</div>
+      <div class="small text-muted">
+        <i class="bi bi-geo-alt"></i> {{ lawyer.city|default:"—" }} ·
+        <i class="bi bi-award"></i> {% if lawyer.experience_years is not None %}{{ lawyer.experience_years }} year{{ lawyer.experience_years|pluralize }} of experience{% else %}Experience not stated{% endif %}
+      </div>
+    </div>
+    <div class="d-flex flex-column gap-2">
+      {% if lawyer.accepting_appointments %}
+        <a href="{% url 'appointments:book' lawyer.pk %}{% if requirement %}?requirement={{ requirement.pk }}{% endif %}" class="btn lex-btn-primary"><i class="bi bi-calendar-plus"></i> Book Appointment</a>
+      {% else %}
+        <span class="lex-badge lex-badge-closed">Not taking new bookings</span>
+      {% endif %}
+      {% if is_client %}
+      <form method="post" action="{% url 'lawyers:favourite' lawyer.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline-secondary w-100">{% if is_favourite %}<i class="bi bi-heart-fill text-danger"></i> Saved{% else %}<i class="bi bi-heart"></i> Save Lawyer{% endif %}</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-7">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-person-vcard"></i> Professional Information</h2></div>
+      <div class="card-body">
+        <p>{{ lawyer.bio|default:"No introduction yet."|linebreaksbr }}</p>
+        <dl class="row lex-dl mb-0">
+          <dt class="col-sm-5">Specialization</dt><dd class="col-sm-7">{{ lawyer.specialization|default:"—" }}</dd>
+          <dt class="col-sm-5">Experience</dt><dd class="col-sm-7">{% if lawyer.experience_years is not None %}{{ lawyer.experience_years }} years{% else %}—{% endif %}</dd>
+          <dt class="col-sm-5">Bar registration</dt><dd class="col-sm-7">{{ lawyer.bar_registration_number|default:"—" }} <span class="lex-verified"><i class="bi bi-patch-check"></i> verified</span></dd>
+          <dt class="col-sm-5">Office</dt><dd class="col-sm-7 mb-0">{{ lawyer.address|default:"—"|linebreaksbr }}{% if lawyer.city %}<br>{{ lawyer.city }}{% endif %}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-clock"></i> Working Hours</h2></div>
+      {% if schedule %}
+        <ul class="lex-list">
+          {% for day in schedule %}
+          <li><div class="fw-semibold" style="width:7rem">{{ day.get_weekday_display }}</div><div class="small">{{ day.start_time|time:"h:i A" }} – {{ day.end_time|time:"h:i A" }}{% if day.break_start %} <span class="text-muted">(break {{ day.break_start|time:"h:i A" }} – {{ day.break_end|time:"h:i A" }})</span>{% endif %}</div></li>
+          {% endfor %}
+        </ul>
+        <div class="card-footer small text-muted">All times are Pakistan Standard Time (PKT). Consultations last {{ lawyer.get_appointment_minutes_display }}.</div>
+      {% else %}
+        <div class="lex-empty-state lex-empty-compact"><strong>Working hours not published yet.</strong></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-12 col-lg-5">
+    <div class="card lex-card mb-4">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-check"></i> Available Slots (next 14 days)</h2></div>
+      <div class="card-body">
+        {% for day, slots in availability %}
+          <div class="mb-3">
+            <div class="fw-semibold small mb-1">{{ day|date:"l, d M" }}</div>
+            {% for start, end in slots %}
+              <a class="lex-slot" href="{% url 'appointments:book' lawyer.pk %}?date={{ day|date:'Y-m-d' }}&amp;start={{ start|time:'H:i' }}{% if requirement %}&amp;requirement={{ requirement.pk }}{% endif %}">{{ start|time:"h:i A" }}</a>
+            {% endfor %}
+          </div>
+        {% empty %}
+          <div class="lex-empty-state lex-empty-compact"><strong>No free slots in the next 14 days.</strong><div class="small text-muted">Reserved, blocked and past times are never shown.</div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

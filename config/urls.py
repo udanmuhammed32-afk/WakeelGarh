@@ -1,5 +1,5 @@
 """
-Root URL configuration for LexChamber.
+Root URL configuration for WakeelGarh.
 
 Each team member adds ONE line for their own app below (see
 docs/integration-contract.md). Every app must define `app_name` in its
@@ -25,5 +25,10 @@ urlpatterns = [
     path("notes/", include("notes.urls")),
     path("activity/", include("activity.urls")),
     path("portal/", include("portal.urls")),  # advocate and client portals
+    path("notifications/", include("notifications.urls")),
+    path("requirements/", include("requirements.urls")),
+    path("lawyers/", include("lawyers.urls")),
+    path("appointments/", include("appointments.urls")),
+    path("messages/", include("messaging.urls")),
     path("", include("dashboard.urls")),
 ]

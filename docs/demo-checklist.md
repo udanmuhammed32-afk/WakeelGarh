@@ -1,4 +1,4 @@
-# LexChamber — Demo Checklist
+# WakeelGarh — Demo Checklist
 
 Use this list before and during the semester project demonstration. Use only
 fictional sample data.

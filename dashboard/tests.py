@@ -37,8 +37,8 @@ class DashboardPendingIntegrationTests(TestCase):
         response = self.client.get(reverse("dashboard:home"))
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "dashboard/index.html")
-        self.assertContains(response, "Welcome to LexChamber")
-        self.assertContains(response, "Law Chamber Management Overview")
+        self.assertContains(response, "Welcome to WakeelGarh")
+        self.assertContains(response, "Legal Services Platform Overview")
 
     def test_dashboard_displays_four_summary_cards(self):
         response = self.client.get(reverse("dashboard:home"))

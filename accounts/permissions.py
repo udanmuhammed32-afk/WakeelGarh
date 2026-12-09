@@ -1,5 +1,5 @@
 """
-Shared access-control helpers for every LexChamber module.
+Shared access-control helpers for every WakeelGarh module.
 
 There are three roles (see accounts/models.py):
 
@@ -114,3 +114,23 @@ def _staff_or_403(user):
 def staff_required(view_func):
     """Function-view equivalent of StaffRequiredMixin."""
     return login_required(user_passes_test(_staff_or_403)(view_func))
+
+
+def client_of(user):
+    """The logged-in user's own Client record (or None)."""
+    return user.profile.client if get_user_role(user) == ROLE_CLIENT else None
+
+
+def advocate_of(user):
+    """The logged-in user's own Advocate record (or None)."""
+    return user.profile.advocate if get_user_role(user) == ROLE_ADVOCATE else None
+
+
+class AnyRoleRequiredMixin(RoleRequiredMixin):
+    """Any of the three roles (users without a role get 403)."""
+
+    allowed_roles = (ROLE_ADMIN, ROLE_ADVOCATE, ROLE_CLIENT)
+
+    @property
+    def role(self):
+        return get_user_role(self.request.user)

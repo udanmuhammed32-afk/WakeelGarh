@@ -8,8 +8,8 @@
 <section class="lex-welcome lex-page-header mb-4">
   <div class="position-relative">
     <div class="lex-eyebrow mb-1">{{ today|date:"l, d F Y" }}</div>
-    <h1 class="h3 mb-1 lex-heading">Welcome to LexChamber</h1>
-    <p class="text-muted mb-0">Law Chamber Management Overview</p>
+    <h1 class="h3 mb-1 lex-heading">Welcome to WakeelGarh</h1>
+    <p class="text-muted mb-0">Legal Services Platform Overview</p>
   </div>
   <div class="lex-quick-actions" aria-label="Quick actions">
     <a href="{% url 'clients:create' %}" class="btn btn-sm"><i class="bi bi-person-plus"></i> Add Client</a>
@@ -70,6 +70,8 @@
   </div>
   {% endfor %}
 </div>
+
+{% if platform %}{% include "dashboard/_platform.html" %}{% endif %}
 
 {# ---------- Today's hearings + upcoming hearings ---------- #}
 <div class="row g-4 mb-4">

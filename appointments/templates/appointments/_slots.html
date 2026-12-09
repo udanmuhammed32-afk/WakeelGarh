@@ -1,0 +1,12 @@
+{# Free slots; clicking one fills the date/time fields of the form on the page. #}
+{% for day, slots in availability %}
+  <div class="mb-2">
+    <div class="small fw-semibold">{{ day|date:"l, d M" }}</div>
+    {% for start, end in slots %}
+      <button type="button" class="lex-slot btn btn-link p-1" data-wg-slot data-date="{{ day|date:'Y-m-d' }}" data-start="{{ start|time:'H:i' }}" data-end="{{ end|time:'H:i' }}">{{ start|time:"h:i A" }}</button>
+    {% endfor %}
+  </div>
+{% empty %}
+  <p class="text-muted small mb-0">No free slots in the next 14 days.</p>
+{% endfor %}
+<p class="small text-muted mt-2 mb-0"><i class="bi bi-info-circle"></i> Times are Pakistan Standard Time. Reserved times are never shown; the server checks again when you submit.</p>

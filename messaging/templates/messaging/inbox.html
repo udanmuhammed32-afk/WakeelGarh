@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Messages{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Private Messages</div>
+    <h1 class="h3 mb-1 lex-heading">Messages</h1>
+    <p class="text-muted mb-0">Conversations open once a consultation is confirmed or a case is opened.</p>
+  </div>
+</div>
+<div class="card lex-card">
+  {% if conversations %}
+  <ul class="lex-list">
+    {% for c in conversations %}
+      <li class="{% if c.unread %}lex-unread{% endif %}">
+        <div class="lex-list-icon"><i class="bi bi-chat-left-text"></i></div>
+        <div class="flex-grow-1">
+          <a class="lex-list-title" href="{% url 'messaging:thread' c.pk %}">{% if role == "client" %}{{ c.advocate.name }}{% else %}{{ c.client.name }}{% endif %}</a>
+          <div class="small text-muted">Last activity {{ c.updated_at|date:"d M Y, h:i A" }}</div>
+        </div>
+        {% if c.unread %}<span class="badge rounded-pill text-bg-danger">{{ c.unread }} unread</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="lex-empty-state"><i class="bi bi-chat-square"></i><p class="mb-0">No conversations yet.</p></div>
+  {% endif %}
+</div>
+{% endblock %}

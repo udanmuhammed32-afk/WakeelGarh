@@ -1,4 +1,4 @@
-# LexChamber — UI Redesign
+# WakeelGarh — UI Redesign
 
 The interface was redesigned from a basic Bootstrap CRUD look into a law-chamber
 product style. **No existing page, URL or behaviour was removed**: every
@@ -75,7 +75,7 @@ All styles live in `static/css/style.css` (CSS variables at the top).
 
 - Templates that existed before still extend `base.html` and use
   `{% block content %}`; the login page overrides `{% block layout %}`.
-- Text that existing tests look for (e.g. "Welcome to LexChamber",
+- Text that existing tests look for (e.g. "Welcome to WakeelGarh",
   "Close Case", "Pending integration") was kept.
 - Nothing in the redesign is needed for the app to work without JavaScript:
   forms still submit normally and confirmation pages still exist.

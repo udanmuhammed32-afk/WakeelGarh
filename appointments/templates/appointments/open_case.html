@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Open Case File{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12 col-xl-8">
+    <div class="lex-eyebrow">Case Management</div>
+    <h1 class="h3 mb-1 lex-heading">Open a case file for {{ appointment.client.name }}</h1>
+    <p class="text-muted mb-4">The case is linked to you, the client{% if appointment.requirement %} and requirement {{ appointment.requirement.reference }}{% endif %}. No duplicate is created: link an existing case if you already have one.</p>
+    {% if existing_cases %}
+    <div class="card lex-card mb-4"><div class="card-body">
+      <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-md-9"><label class="form-label" for="id_existing_case">Link an existing case</label>
+          <select name="existing_case" id="id_existing_case" class="form-select">{% for c in existing_cases %}<option value="{{ c.pk }}">{{ c.case_number }} — {{ c.title }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><button type="submit" class="btn lex-btn-outline w-100">Link Case</button></div>
+      </form>
+    </div></div>
+    {% endif %}
+    <div class="card lex-card lex-form-card"><div class="card-body">
+      <h2 class="h6 lex-heading">Create a new case</h2>
+      {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row">
+          {% for field in form %}<div class="{% if field.name == 'description' or field.name == 'title' %}col-12{% else %}col-md-6{% endif %}">{% include "partials/form_field.html" %}</div>{% endfor %}
+        </div>
+        <div class="lex-form-actions">
+          <a href="{% url 'appointments:detail' appointment.pk %}" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn lex-btn-primary">Create Case</button>
+        </div>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

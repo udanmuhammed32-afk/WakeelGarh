@@ -1,4 +1,4 @@
-# LexChamber — Database Updates
+# WakeelGarh — Database Updates
 
 All changes are **additive**. No existing table, column, record or migration
 was removed or renamed, and the existing data (clients, advocates, cases,

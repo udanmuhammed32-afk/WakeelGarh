@@ -10,7 +10,7 @@ Member 4 built the `legal_sections` app:
 - A "Linked Legal Sections" card on Member 3's existing case detail page.
 - Admin pages, a verified reference-data command, documentation and tests.
 
-LexChamber stores legal **reference information**. Sections are linked to a
+WakeelGarh stores legal **reference information**. Sections are linked to a
 case **manually** by chamber staff; the system never decides or recommends
 which section applies, and nothing here is legal advice.
 
@@ -131,7 +131,7 @@ explicit "through" table that also stores the note. There is still only one
 | `legal_sections:remove_case_section` | `/legal-sections/cases/<case_id>/links/<link_id>/remove/` | POST only — removes a link, never the section |
 
 All pages require a logged-in staff user (`StaffRequiredMixin`, same as the
-rest of LexChamber).
+rest of WakeelGarh).
 
 ## 5. Search
 
@@ -200,7 +200,7 @@ records are therefore marked `is_verified=True` with `verified_on=2026-12-09`.
 - The PPC PDF spells s.302's heading "qatl-i-amd" in its contents and
   "qatl-e-amd" in the section itself; the section-text spelling is used and
   both are keywords.
-- Section 489-F is printed as "489F" in the official text; LexChamber stores
+- Section 489-F is printed as "489F" in the official text; WakeelGarh stores
   the common citation form "489-F" ("489F" is a keyword).
 - Only federal acts in English are included; provincial amendments and Urdu
   text are not.

@@ -1,18 +1,32 @@
-{# Sidebar for advocate and client logins (included by base.html). #}
+{# Sidebar for lawyer and client logins (included by base.html). nav_key comes from dashboard.context_processors. #}
 <nav class="lex-sidebar-nav" aria-label="Portal navigation">
   <div class="lex-nav-group">{{ user_role_label|default:"Account" }} Portal</div>
   <ul class="nav flex-column">
     {% if user_role == "advocate" %}
-      <li class="nav-item"><a class="nav-link {% if nav_key == 'advocate_dashboard' %}active{% endif %}" href="{% url 'portal:advocate_dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>My Dashboard</span></a></li>
-      <li class="nav-item"><a class="nav-link {% if nav_key == 'advocate_cases' or nav_key == 'advocate_case' %}active{% endif %}" href="{% url 'portal:advocate_cases' %}"><i class="bi bi-briefcase" aria-hidden="true"></i><span>My Cases</span></a></li>
+      {% url 'portal:advocate_dashboard' as u %}{% include "partials/nav_item.html" with ns=nav_key key="dashboard" label="My Dashboard" url=u icon="bi-grid-1x2" %}
+      {% url 'appointments:list' as u %}{% include "partials/nav_item.html" with ns=nav_key key="appointments" label="Appointments" url=u icon="bi-calendar-check" %}
+      {% url 'appointments:schedule' as u %}{% include "partials/nav_item.html" with ns=nav_key key="schedule" label="My Schedule" url=u icon="bi-calendar3" %}
+      {% url 'lawyers:availability' as u %}{% include "partials/nav_item.html" with ns=nav_key key="availability" label="Availability" url=u icon="bi-clock" %}
+      {% url 'portal:advocate_cases' as u %}{% include "partials/nav_item.html" with ns=nav_key key="cases" label="My Cases" url=u icon="bi-briefcase" %}
+      {% url 'requirements:list' as u %}{% include "partials/nav_item.html" with ns=nav_key key="requirements" label="Client Requirements" url=u icon="bi-file-earmark-text" %}
+      {% url 'messaging:inbox' as u %}{% include "partials/nav_item.html" with ns=nav_key key="messaging" label="Messages" url=u icon="bi-chat-left-text" %}
     {% elif user_role == "client" %}
-      <li class="nav-item"><a class="nav-link {% if nav_key == 'client_dashboard' or nav_key == 'client_case' %}active{% endif %}" href="{% url 'portal:client_dashboard' %}"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>My Dashboard</span></a></li>
+      {% url 'portal:client_dashboard' as u %}{% include "partials/nav_item.html" with ns=nav_key key="dashboard" label="My Dashboard" url=u icon="bi-grid-1x2" %}
+      {% url 'lawyers:directory' as u %}{% include "partials/nav_item.html" with ns=nav_key key="lawyers" label="Find a Lawyer" url=u icon="bi-search" %}
+      {% url 'requirements:list' as u %}{% include "partials/nav_item.html" with ns=nav_key key="requirements" label="My Requirements" url=u icon="bi-file-earmark-text" %}
+      {% url 'appointments:list' as u %}{% include "partials/nav_item.html" with ns=nav_key key="appointments" label="My Appointments" url=u icon="bi-calendar-check" %}
+      {% url 'lawyers:saved' as u %}{% include "partials/nav_item.html" with ns=nav_key key="saved" label="Saved Lawyers" url=u icon="bi-bookmark-heart" %}
+      {% url 'portal:client_dashboard' as u %}{% include "partials/nav_item.html" with ns=nav_key key="cases" label="My Cases" url=u|add:"#my-cases" icon="bi-briefcase" %}
+      {% url 'messaging:inbox' as u %}{% include "partials/nav_item.html" with ns=nav_key key="messaging" label="Messages" url=u icon="bi-chat-left-text" %}
     {% endif %}
+    {% url 'notifications:list' as u %}{% include "partials/nav_item.html" with ns=nav_key key="notifications" label="Notifications" url=u icon="bi-bell" %}
   </ul>
   {% if user_role %}
   <div class="lex-nav-group">Account</div>
   <ul class="nav flex-column">
-    <li class="nav-item"><a class="nav-link {% if nav_key == 'password_change' %}active{% endif %}" href="{% url 'accounts:password_change' %}"><i class="bi bi-key" aria-hidden="true"></i><span>Change Password</span></a></li>
+    {% if user_role == "advocate" %}{% url 'lawyers:edit_profile' as u %}{% else %}{% url 'portal:client_profile' as u %}{% endif %}
+    {% include "partials/nav_item.html" with ns=nav_key key="profile" label="My Profile" url=u icon="bi-person-gear" %}
+    {% url 'accounts:password_change' as u %}{% include "partials/nav_item.html" with ns=nav_key key="password_change" label="Change Password" url=u icon="bi-key" %}
   </ul>
   {% endif %}
 </nav>

@@ -1,9 +1,9 @@
-# LexChamber — User Guide
+# WakeelGarh — User Guide
 
 This guide walks chamber staff through the full daily workflow, from logging in
 to scheduling a hearing. All names and numbers in the examples are fictional.
 
-> LexChamber stores legal **reference information** only. It does not give legal
+> WakeelGarh stores legal **reference information** only. It does not give legal
 > advice and never chooses legal sections for a case. Staff link sections
 > manually.
 
@@ -26,7 +26,7 @@ yet.
 
 ## Step 2 — Read the dashboard
 
-After logging in you see **Welcome to LexChamber** and four summary cards
+After logging in you see **Welcome to WakeelGarh** and four summary cards
 (Clients, Advocates, Cases, Hearings), followed by a table of upcoming hearings
 with Case Number, Case Title, Advocate, Hearing Date, Start Time, End Time and
 Courtroom. Click a case
@@ -138,3 +138,71 @@ time and save again. Back-to-back hearings, such as 10:00–11:00 followed by
 | Case form → **Priority** | Mark a case Normal, Important or Urgent; filter the case list by it. |
 
 Full details: docs/new-features.md.
+
+---
+
+# Part 2 — WakeelGarh platform (clients, lawyers and the Super Admin)
+
+## Theme (light / dark)
+
+Click the sun/moon icon in the top bar (or the floating button on the login and
+public pages) and choose **Light**, **Dark** or **System**. Your browser
+remembers the choice.
+
+## For clients
+
+1. **Register:** *Register → Register as Client*. Fill in your full name,
+   username, email, phone, city and a strong password. You are logged in
+   straight away.
+2. **Dashboard:** shows profile completion, your requirements, cases,
+   appointments and the latest notifications, plus quick actions.
+3. **Submit a requirement:** *Submit Requirement*. Describe the matter, choose
+   a category, city and meeting type, and attach up to 5 documents (PDF, Word or
+   images). You get a reference number like `WG-2026-00012`.
+4. **Find a lawyer:** search by name, specialization, city, experience or
+   "available this week". Only verified lawyers are listed. Save lawyers with
+   the bookmark button.
+5. **Book:** on a lawyer's profile click a free time (or *Book*), pick the
+   requirement, meeting type and venue, and send. The time is held for you while
+   the lawyer responds (up to 48 hours).
+6. **Track:** *My Appointments* shows each request's status. You can cancel or
+   request another time. Once confirmed you can **Contact My Lawyer** under
+   *Messages*.
+7. **Cases:** when the lawyer opens a case file, it appears under *My Cases*
+   with hearings, shared documents and updates. Internal lawyer notes are never
+   shown to you.
+
+## For lawyers
+
+1. **Register:** *Register → Join as a Lawyer* with your bar registration number,
+   experience, specialization, city, office address and introduction. A photo and
+   a verification document (e.g. bar licence) are optional but speed up review.
+2. **Wait for verification:** your dashboard shows *Pending verification*. You are
+   not listed and cannot be booked until the Super Admin verifies you. If
+   rejected, read the note, update your profile and it is sent for review again.
+3. **Availability:** set working days and hours, an optional daily break and the
+   appointment length (30/45/60/90 min). Block single times or whole days off.
+   You can pause new bookings at any time.
+4. **Requests:** *Appointments → Requests*. Open a request to see the client and
+   their requirement, then **Accept** (optional note), **Reject** (reason
+   required) or **Propose Another Time**.
+5. **Schedule:** *My Schedule* lists consultations and court hearings for the next
+   three weeks, clearly labelled. The system never lets them overlap.
+6. **Cases:** after a confirmed consultation click **Open / Link Case File**. In
+   the case page you can update the status (the client is notified), upload
+   documents (internal or shared with the client) and add internal notes.
+
+## For the Super Admin
+
+* Create the account with `python manage.py createsuperuser` (no public sign-up).
+* The dashboard's **Legal Services Platform** section shows clients, lawyers,
+  pending verifications, open requirements, bookings, conflict alerts, recent
+  registrations and the latest bookings.
+* **Lawyer Verification:** review each pending lawyer and click *Verify* or
+  *Reject* (a note is required).
+* **User Accounts:** suspend or re-activate any client or lawyer login. A
+  suspended lawyer disappears from the directory.
+* **Appointments:** see every booking; cancel one with a reason when needed.
+* **Legal Requirements:** read every submitted requirement and its documents.
+* The original chamber modules (cases, hearings, legal library, documents,
+  tasks, reports, activity log) work as before.

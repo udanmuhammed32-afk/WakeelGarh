@@ -18,6 +18,9 @@ class DashboardView(StaffRequiredMixin, TemplateView):
     template_name = "dashboard/index.html"
 
     def dispatch(self, request, *args, **kwargs):
+        # Visitors see the public landing page; it shows no chamber data.
+        if not request.user.is_authenticated:
+            return LandingView.as_view()(request, *args, **kwargs)
         # Advocates and clients who open "/" are sent to their own dashboard.
         role = get_user_role(request.user)
         if role and role != ROLE_ADMIN:
@@ -27,6 +30,98 @@ class DashboardView(StaffRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context.update(services.get_dashboard_context())
+        return context
+
+
+SPECIALIZATION_ICONS = {
+    "Criminal Law": "bi-shield-exclamation",
+    "Civil Law": "bi-bank",
+    "Family Law": "bi-people",
+    "Property Law": "bi-house",
+    "Contract Law": "bi-file-earmark-text",
+    "Corporate Law": "bi-building",
+    "Employment Law": "bi-briefcase",
+    "Constitutional Law": "bi-journal-bookmark",
+    "Tax Law": "bi-receipt",
+    "Banking Law": "bi-cash-coin",
+    "Labour Law": "bi-person-workspace",
+    "Other": "bi-three-dots",
+}
+
+
+class LandingView(TemplateView):
+    """Public home page. Only verified, active lawyers are shown, never sample data."""
+
+    template_name = "dashboard/landing.html"
+
+    def get_context_data(self, **kwargs):
+        from advocates.models import Advocate
+
+        context = super().get_context_data(**kwargs)
+        lawyers = Advocate.public_queryset()
+        choices = list(Advocate.Specialization.choices)
+        context.update(
+            {
+                "specializations": choices,
+                "specialization_cards": [
+                    (value, label, SPECIALIZATION_ICONS.get(value, "bi-bank2"))
+                    for value, label in choices
+                ],
+                "featured_lawyers": lawyers.filter(accepting_appointments=True).order_by(
+                    "-verified_at", "name"
+                )[:6],
+                "stats": {
+                    "verified_lawyers": lawyers.count(),
+                    "cities": lawyers.exclude(city="").values("city").distinct().count(),
+                    "specializations": lawyers.values("specialization").distinct().count(),
+                },
+                "steps": [
+                    (
+                        "Create your account",
+                        "Register as a client with your contact details.",
+                        "bi-person-plus",
+                    ),
+                    (
+                        "Describe your matter",
+                        "Submit a legal requirement with documents. You get a reference number.",
+                        "bi-file-earmark-text",
+                    ),
+                    (
+                        "Choose a verified lawyer",
+                        "Search by specialization, city and experience, and see free times.",
+                        "bi-search",
+                    ),
+                    (
+                        "Book and track",
+                        "Request a consultation, get notified, message your lawyer and "
+                        "follow your case.",
+                        "bi-calendar-check",
+                    ),
+                ],
+                "reasons": [
+                    (
+                        "Verified lawyers",
+                        "Every listed lawyer's bar registration is reviewed before they appear.",
+                        "bi-patch-check",
+                    ),
+                    (
+                        "No double booking",
+                        "Free slots come from the lawyer's real calendar, court dates included.",
+                        "bi-calendar2-x",
+                    ),
+                    (
+                        "Private by design",
+                        "Your documents and messages are visible only to you and your lawyer.",
+                        "bi-shield-lock",
+                    ),
+                    (
+                        "Everything in one place",
+                        "Requirements, appointments, notifications and case updates together.",
+                        "bi-collection",
+                    ),
+                ],
+            }
+        )
         return context
 
 

@@ -60,7 +60,7 @@ class LegalSection(models.Model):
     """One section of a LegalAct, stored as reference information.
 
     Linking a section to a case is always a manual decision by chamber staff;
-    nothing in LexChamber decides that a section applies to a case.
+    nothing in WakeelGarh decides that a section applies to a case.
     """
 
     act = models.ForeignKey(

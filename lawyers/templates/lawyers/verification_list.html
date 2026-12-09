@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Lawyer Verification{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Super Admin</div>
+    <h1 class="h3 mb-1 lex-heading">Lawyer Verification</h1>
+    <p class="text-muted mb-0">Only verified lawyers appear in the public directory and can be booked.</p>
+  </div>
+</div>
+<ul class="nav nav-pills mb-3">
+  {% for value, label in statuses %}
+  <li class="nav-item"><a class="nav-link {% if selected_status == value %}active{% endif %}" href="?status={{ value }}">{{ label }} <span class="badge text-bg-light">{% for k, v in counts.items %}{% if k == value %}{{ v }}{% endif %}{% endfor %}</span></a></li>
+  {% endfor %}
+</ul>
+<div class="card lex-card">
+  <div class="card-header lex-card-header">
+    <form method="get" class="row g-2"><input type="hidden" name="status" value="{{ selected_status }}">
+      <div class="col-md-8"><input type="search" name="q" value="{{ query }}" class="form-control" placeholder="Search name or bar registration number" aria-label="Search lawyers"></div>
+      <div class="col-md-4"><button class="btn lex-btn-outline w-100">Search</button></div>
+    </form>
+  </div>
+  {% if lawyers %}
+  <div class="table-responsive">
+    <table class="table lex-table align-middle mb-0">
+      <thead><tr><th>Lawyer</th><th>Bar No.</th><th>Specialization</th><th>City</th><th>Registered</th><th>Document</th><th></th></tr></thead>
+      <tbody>
+        {% for lawyer in lawyers %}
+        <tr>
+          <td class="fw-semibold">{{ lawyer.name }}<div class="small text-muted">{{ lawyer.user_profile.user.get_username }}</div></td>
+          <td>{{ lawyer.bar_registration_number|default:"—" }}</td>
+          <td>{{ lawyer.specialization|default:"—" }}</td>
+          <td>{{ lawyer.city|default:"—" }}</td>
+          <td>{{ lawyer.created_at|date:"d M Y" }}</td>
+          <td>{% if lawyer.verification_document %}<i class="bi bi-paperclip"></i> Yes{% else %}—{% endif %}</td>
+          <td class="text-end"><a href="{% url 'lawyers:review' lawyer.pk %}" class="btn btn-sm lex-btn-primary">Review</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="lex-empty-state"><strong>No lawyers in this list.</strong></div>
+  {% endif %}
+</div>
+{% include "partials/pagination_qs.html" %}
+{% endblock %}

@@ -1,8 +1,8 @@
-# LexChamber — Architecture
+# WakeelGarh — Architecture
 
 ## Overview
 
-LexChamber is a single Django project (`config`) made of seven small apps.
+WakeelGarh is a single Django project (`config`) made of seven small apps.
 Each app owns one area of the system and is built by one team member.
 
 ```

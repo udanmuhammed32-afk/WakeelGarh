@@ -35,8 +35,13 @@ def validate_file_size(file):
 
 
 def document_upload_path(instance, filename):
-    """Store each case's files in its own folder: media/case_documents/case_<id>/..."""
-    return f"case_documents/case_{instance.case_id}/{filename}"
+    """Store each case's files in its own folder: media/case_documents/case_<id>/...
+
+    Files attached to a client's legal requirement go to requirement_documents/.
+    """
+    if instance.case_id:
+        return f"case_documents/case_{instance.case_id}/{filename}"
+    return f"requirement_documents/req_{instance.requirement_id}/{filename}"
 
 
 class Document(models.Model):
@@ -59,6 +64,17 @@ class Document(models.Model):
         on_delete=models.PROTECT,  # never lose documents by deleting a case
         related_name="documents",
         verbose_name="Case",
+        null=True,
+        blank=True,
+    )
+    # WakeelGarh: clients attach supporting files to a legal requirement.
+    requirement = models.ForeignKey(
+        "requirements.LegalRequirement",
+        on_delete=models.PROTECT,
+        related_name="documents",
+        verbose_name="Legal Requirement",
+        null=True,
+        blank=True,
     )
     title = models.CharField("Document Title", max_length=200)
     category = models.CharField("Category", max_length=20, choices=Category.choices)
@@ -86,6 +102,12 @@ class Document(models.Model):
 
     class Meta:
         ordering = ["-uploaded_at", "-id"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(case__isnull=False) | models.Q(requirement__isnull=False),
+                name="document_has_case_or_requirement",
+            )
+        ]
 
     def __str__(self):
         return self.title
@@ -123,3 +145,7 @@ class Document(models.Model):
         if ext in {"jpg", "jpeg", "png"}:
             return "bi-file-earmark-image"
         return "bi-file-earmark-text"
+
+    @property
+    def visibility_label(self):
+        return "Shared with client" if self.shared_with_client else "Internal"

@@ -11,7 +11,7 @@
         <p>Are you sure you want to permanently delete this document and its file?</p>
         <ul class="list-unstyled bg-light rounded p-3 mb-3">
           <li><strong>{{ document.title }}</strong> ({{ document.category }})</li>
-          <li class="text-muted small">Case {{ document.case.case_number }} · {{ document.filename }}</li>
+          <li class="text-muted small">{% if document.case_id %}Case {{ document.case.case_number }}{% else %}Requirement {{ document.requirement.reference }}{% endif %} · {{ document.filename }}</li>
         </ul>
         <form method="post">
           {% csrf_token %}

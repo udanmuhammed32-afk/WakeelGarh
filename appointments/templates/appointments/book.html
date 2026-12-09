@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Book {{ lawyer.name }}{% endblock %}
+
+{% block content %}
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Book an Appointment</div>
+    <h1 class="h3 mb-1 lex-heading">{{ lawyer.name }}</h1>
+    <p class="text-muted mb-0">{{ lawyer.specialization|default:"General practice" }} · {{ lawyer.city }} · consultations of {{ lawyer.get_appointment_minutes_display }}</p>
+  </div>
+  <a href="{% url 'lawyers:profile' lawyer.pk %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Profile</a>
+</div>
+<div class="row g-4">
+  <div class="col-12 col-xl-7">
+    <div class="card lex-card lex-form-card">
+      <div class="card-body">
+        {% if form.non_field_errors %}<div class="alert alert-danger"><i class="bi bi-exclamation-octagon"></i> {{ form.non_field_errors|join:" " }}</div>{% endif %}
+        <form method="post" novalidate data-wg-booking-form>
+          {% csrf_token %}
+          <div class="row">
+            {% for field in form %}
+              <div class="{% if field.name in 'date start_time end_time' %}col-md-4{% elif field.name == 'meeting_mode' %}col-md-6{% elif field.name == 'venue' %}col-md-6{% else %}col-12{% endif %}">{% include "partials/form_field.html" %}</div>
+            {% endfor %}
+          </div>
+          <div class="lex-form-actions">
+            <a href="{% url 'lawyers:profile' lawyer.pk %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn lex-btn-primary"><i class="bi bi-send"></i> Send Request</button>
+          </div>
+        </form>
+      </div>
+      <div class="card-footer small text-muted">The time is reserved for you while the lawyer responds (up to 48 hours, never after the appointment starts).</div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-5">
+    <div class="card lex-card">
+      <div class="card-header lex-card-header"><h2 class="h5 mb-0"><i class="bi bi-calendar-check"></i> Available Slots</h2></div>
+      <div class="card-body">{% include "appointments/_slots.html" %}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

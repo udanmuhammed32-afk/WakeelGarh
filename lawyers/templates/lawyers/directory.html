@@ -1,0 +1,60 @@
+{% extends layout %}
+
+{% block title %}Find a Lawyer{% endblock %}
+
+{% block content %}
+<div class="{% if layout == 'public_base.html' %}container py-4{% endif %}">
+<div class="lex-page-header">
+  <div>
+    <div class="lex-eyebrow">Lawyer Directory</div>
+    <h1 class="h3 mb-1 lex-heading">Find a verified lawyer</h1>
+    <p class="text-muted mb-0">Every listed lawyer has been verified by the WakeelGarh Super Admin.</p>
+  </div>
+  {% if is_client %}<a href="{% url 'lawyers:saved' %}" class="btn btn-outline-secondary"><i class="bi bi-heart"></i> Saved Lawyers</a>{% endif %}
+</div>
+{% if requirement %}<div class="alert alert-info small"><i class="bi bi-info-circle"></i> Finding a lawyer for <strong>{{ requirement.reference }}</strong> — {{ requirement.title }}.</div>{% endif %}
+
+<div class="card lex-card mb-4">
+  <div class="card-body">
+    <form method="get" class="row g-2 align-items-end" role="search">
+      {% if requirement %}<input type="hidden" name="requirement" value="{{ requirement.pk }}">{% endif %}
+      <div class="col-12 col-md-3"><label class="form-label small mb-1" for="f_q">Name</label><input id="f_q" type="search" name="q" value="{{ params.q }}" class="form-control" placeholder="Lawyer name or keyword"></div>
+      <div class="col-6 col-md-3"><label class="form-label small mb-1" for="f_spec">Specialization</label>
+        <select id="f_spec" name="specialization" class="form-select"><option value="">Any</option>{% for s in specializations %}<option value="{{ s }}" {% if params.specialization == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="f_city">City</label><input id="f_city" type="text" name="city" value="{{ params.city }}" class="form-control" placeholder="e.g. Lahore"></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="f_exp">Experience</label>
+        <select id="f_exp" name="experience" class="form-select"><option value="">Any</option>
+          <option value="2" {% if params.experience == "2" %}selected{% endif %}>2+ years</option>
+          <option value="5" {% if params.experience == "5" %}selected{% endif %}>5+ years</option>
+          <option value="10" {% if params.experience == "10" %}selected{% endif %}>10+ years</option>
+          <option value="20" {% if params.experience == "20" %}selected{% endif %}>20+ years</option>
+        </select></div>
+      <div class="col-6 col-md-2"><label class="form-label small mb-1" for="f_av">Availability</label>
+        <select id="f_av" name="availability" class="form-select">
+          <option value="">Any</option>
+          <option value="accepting" {% if params.availability == "accepting" %}selected{% endif %}>Accepting bookings</option>
+          <option value="week" {% if params.availability == "week" %}selected{% endif %}>Free slots this week</option>
+        </select></div>
+      <div class="col-12 d-flex gap-2 justify-content-end">
+        <a href="{% url 'lawyers:directory' %}{% if requirement %}?requirement={{ requirement.pk }}{% endif %}" class="btn btn-outline-secondary">Clear</a>
+        <button type="submit" class="btn lex-btn-primary"><i class="bi bi-search"></i> Search</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if lawyers %}
+  <div class="row g-3">
+    {% for lawyer in lawyers %}
+      <div class="col-12 col-md-6 col-xl-4">{% include "lawyers/_lawyer_card.html" %}</div>
+    {% endfor %}
+  </div>
+  {% include "partials/pagination_qs.html" %}
+{% else %}
+  <div class="card lex-card"><div class="lex-empty-state">
+    <strong>No verified lawyers match your search.</strong>
+    <div class="text-muted small">Try another city or specialization{% if params.q or params.specialization or params.city %}, or <a href="{% url 'lawyers:directory' %}">clear the filters</a>{% endif %}.</div>
+  </div></div>
+{% endif %}
+</div>
+{% endblock %}

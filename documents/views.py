@@ -20,7 +20,7 @@ class DocumentListView(StaffRequiredMixin, ListView):
     paginate_by = 15
 
     def get_queryset(self):
-        documents = Document.objects.select_related("case", "uploaded_by")
+        documents = Document.objects.select_related("case", "requirement", "uploaded_by")
         category = self.request.GET.get("category", "")
         if category in Document.Category.values:
             documents = documents.filter(category=category)
@@ -47,7 +47,7 @@ class DocumentDetailView(StaffRequiredMixin, DetailView):
     context_object_name = "document"
 
     def get_queryset(self):
-        return Document.objects.select_related("case", "uploaded_by")
+        return Document.objects.select_related("case", "requirement", "uploaded_by")
 
 
 class DocumentUploadView(StaffRequiredMixin, CreateView):
@@ -129,6 +129,7 @@ class DocumentDeleteView(StaffRequiredMixin, DeleteView):
     def form_valid(self, form):
         document = self.object
         case = document.case
+        requirement = document.requirement
         title = document.title
         stored_file = document.file
         document.delete()
@@ -136,4 +137,8 @@ class DocumentDeleteView(StaffRequiredMixin, DeleteView):
         if stored_file:
             stored_file.storage.delete(stored_file.name)
         messages.success(self.request, f"Document “{title}” was deleted.")
-        return redirect(case.get_absolute_url() + "#documents")
+        if case is not None:
+            return redirect(case.get_absolute_url() + "#documents")
+        if requirement is not None:
+            return redirect("requirements:detail", pk=requirement.pk)
+        return redirect("documents:list")

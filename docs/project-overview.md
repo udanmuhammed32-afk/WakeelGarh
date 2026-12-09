@@ -1,8 +1,8 @@
-# LexChamber — Project Overview
+# WakeelGarh — Project Overview
 
 ## 1. Project Introduction
 
-LexChamber is a web-based management system for a Pakistani law chamber. It
+WakeelGarh is a web-based management system for a Pakistani law chamber. It
 helps chamber staff keep their clients, advocates, legal cases, hearing dates
 and the related Pakistani legal Acts and Sections in one organised place,
 instead of in paper files, diaries and spreadsheets.
@@ -56,7 +56,7 @@ Many small law chambers in Pakistan still manage their work manually:
 | Legal Sections  | Pakistani Acts and Sections reference; case linking       | Member 4 |
 | Hearings        | Court hearing schedule                                    | Member 5 |
 
-**Important:** LexChamber provides legal *reference information* only. It does
+**Important:** WakeelGarh provides legal *reference information* only. It does
 not give legal advice, and it does **not** decide which legal section applies
 to a case. Sections are linked to cases manually by chamber staff, based on the
 professional judgement of the advocates.

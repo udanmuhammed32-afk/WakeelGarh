@@ -1,0 +1,45 @@
+{% extends "public_base.html" %}
+
+{% block title %}Register as Lawyer{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-xl-9">
+      <div class="lex-eyebrow">Lawyer registration</div>
+      <h1 class="h3 lex-heading mb-1">Create your lawyer profile</h1>
+      <p class="lex-required-note mb-4"><i class="bi bi-patch-check"></i> Your profile stays private until the WakeelGarh Super Admin verifies your bar registration. Fields marked <span class="text-danger">*</span> are required.</p>
+      <div class="card lex-card lex-form-card">
+        <div class="card-body">
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+          <form method="post" enctype="multipart/form-data" novalidate autocomplete="off">
+            {% csrf_token %}
+            <h2 class="h6 lex-heading mb-3">Account</h2>
+            <div class="row">
+              {% for field in form %}{% if field.name in "full_name username email phone password1 password2" %}
+                <div class="col-md-6">{% include "partials/form_field.html" %}</div>
+              {% endif %}{% endfor %}
+            </div>
+            <h2 class="h6 lex-heading mb-3 mt-2">Professional details</h2>
+            <div class="row">
+              {% for field in form %}{% if field.name in "bar_registration_number experience_years specialization city" %}
+                <div class="col-md-6">{% include "partials/form_field.html" %}</div>
+              {% endif %}{% endfor %}
+              {% for field in form %}{% if field.name == "address" or field.name == "bio" %}
+                <div class="col-12">{% include "partials/form_field.html" %}</div>
+              {% endif %}{% endfor %}
+              {% for field in form %}{% if field.name == "photo" or field.name == "verification_document" %}
+                <div class="col-md-6">{% include "partials/form_field.html" %}</div>
+              {% endif %}{% endfor %}
+            </div>
+            <div class="lex-form-actions">
+              <a href="{% url 'accounts:register' %}" class="btn btn-outline-secondary">Back</a>
+              <button type="submit" class="btn lex-btn-primary"><i class="bi bi-send-check"></i> Submit for Verification</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

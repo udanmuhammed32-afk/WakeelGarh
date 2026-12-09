@@ -21,7 +21,7 @@ class AuthenticationTests(TestCase):
         response = self.client.get(self.login_url)
         self.assertEqual(response.status_code, 200)
         self.assertTemplateUsed(response, "accounts/login.html")
-        self.assertContains(response, "LexChamber")
+        self.assertContains(response, "WakeelGarh")
         self.assertContains(response, 'name="username"')
         self.assertContains(response, 'name="password"')
         self.assertContains(response, "csrfmiddlewaretoken")
@@ -51,8 +51,12 @@ class AuthenticationTests(TestCase):
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_unauthenticated_user_cannot_access_dashboard(self):
+        # "/" is the public landing page for visitors; it shows no chamber data.
         response = self.client.get(self.dashboard_url)
-        self.assertRedirects(response, f"{self.login_url}?next={self.dashboard_url}")
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertTemplateNotUsed(response, "dashboard/index.html")
+        self.assertNotIn("summary_cards", response.context)
 
     def test_authenticated_staff_can_access_dashboard(self):
         self.client.force_login(self.staff)
@@ -95,7 +99,8 @@ class AuthenticationTests(TestCase):
         self.assertEqual(self.client.get(self.dashboard_url).status_code, 200)
         self.client.post(self.logout_url)
         response = self.client.get(self.dashboard_url)
-        self.assertRedirects(response, f"{self.login_url}?next={self.dashboard_url}")
+        self.assertTemplateUsed(response, "dashboard/landing.html")
+        self.assertTemplateNotUsed(response, "dashboard/index.html")
 
     def test_dashboard_is_not_cached_by_browser(self):
         self.client.force_login(self.staff)

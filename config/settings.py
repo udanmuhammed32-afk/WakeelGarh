@@ -1,5 +1,5 @@
 """
-Django settings for the LexChamber project.
+Django settings for the WakeelGarh project.
 
 Configuration values that differ between machines (secret key, debug flag,
 allowed hosts) are read from environment variables. For local development,
@@ -81,6 +81,12 @@ LEXCHAMBER_APPS = [
     "documents",  # case documents (private uploads)
     "notes",  # internal case notes
     "portal",  # advocate and client portals (role-based access)
+    # --- WakeelGarh platform ---
+    "notifications",  # stored notifications + bell (polling)
+    "requirements",  # client legal requirements (reference numbers)
+    "lawyers",  # public directory, verification, availability, favourites
+    "appointments",  # consultation booking with conflict prevention
+    "messaging",  # client <-> lawyer private messages
 ]
 
 INSTALLED_APPS = DJANGO_APPS + LEXCHAMBER_APPS
@@ -126,6 +132,12 @@ DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
+        "OPTIONS": {
+            # Booking safety: every transaction.atomic() block starts with BEGIN IMMEDIATE,
+            # so simultaneous bookings are written one at a time (see appointments/services.py).
+            "transaction_mode": "IMMEDIATE",
+            "timeout": 20,  # seconds to wait for the write lock
+        },
     }
 }
 
