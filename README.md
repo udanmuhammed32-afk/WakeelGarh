@@ -1,5 +1,7 @@
 # WakeelGarh
 
+> Find verified lawyers, book consultations and manage legal cases — in one place.
+
 **WakeelGarh** is a legal services, lawyer hiring and case management platform
 for Pakistan, built with Django as a university semester project. Clients
 register, describe their legal matter, find **verified** lawyers and book
